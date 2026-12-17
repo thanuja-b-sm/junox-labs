@@ -30,6 +30,17 @@ class StageBridgeImpl {
   private _workAccentR = DEFAULT_WORK_ACCENT[0];
   private _workAccentG = DEFAULT_WORK_ACCENT[1];
   private _workAccentB = DEFAULT_WORK_ACCENT[2];
+  private _capabilitiesProgress = 0;
+  private _targetCapabilitiesFocus = 0;
+  private _capabilitiesFocus = 0;
+  private _targetCapabilityMode = 0;
+  private _capabilityMode = 0;
+  private _targetCapabilityAccentR = DEFAULT_WORK_ACCENT[0];
+  private _targetCapabilityAccentG = DEFAULT_WORK_ACCENT[1];
+  private _targetCapabilityAccentB = DEFAULT_WORK_ACCENT[2];
+  private _capabilityAccentR = DEFAULT_WORK_ACCENT[0];
+  private _capabilityAccentG = DEFAULT_WORK_ACCENT[1];
+  private _capabilityAccentB = DEFAULT_WORK_ACCENT[2];
   private _targetDisciplineBias = 0.35;
   private _disciplineBias = 0.35;
   private _scrollVelocity = 0;
@@ -51,6 +62,14 @@ class StageBridgeImpl {
   private _heroSlotWidth = 0.36;
   private _heroSlotHeight = 0.42;
 
+  private _scrollY = 0;
+  private _capSlotActive = false;
+  private _capSlotCenterX = 0.62;
+  private _capSlotDocCenterY = 0;
+  private _capSlotWidth = 0.42;
+  private _capSlotHeight = 0.28;
+  private _capSlotViewportHeight = 900;
+
   private readonly sceneListeners = new Set<SceneChangeListener>();
 
   // Pre-allocated snapshot view updated in-place to prevent per-frame GC allocations
@@ -63,6 +82,12 @@ class StageBridgeImpl {
     workAccentR: number;
     workAccentG: number;
     workAccentB: number;
+    capabilitiesProgress: number;
+    capabilitiesFocus: number;
+    capabilityMode: number;
+    capabilityAccentR: number;
+    capabilityAccentG: number;
+    capabilityAccentB: number;
     disciplineBias: number;
     scrollVelocity: number;
     dampedScrollVelocity: number;
@@ -78,6 +103,13 @@ class StageBridgeImpl {
     heroSlotCenterY: number;
     heroSlotWidth: number;
     heroSlotHeight: number;
+    scrollY: number;
+    capabilitiesSlotActive: boolean;
+    capabilitiesSlotCenterX: number;
+    capabilitiesSlotDocCenterY: number;
+    capabilitiesSlotWidth: number;
+    capabilitiesSlotHeight: number;
+    capabilitiesSlotViewportHeight: number;
   } = {
     scrollProgress: 0,
     heroProgress: 0,
@@ -87,6 +119,12 @@ class StageBridgeImpl {
     workAccentR: DEFAULT_WORK_ACCENT[0],
     workAccentG: DEFAULT_WORK_ACCENT[1],
     workAccentB: DEFAULT_WORK_ACCENT[2],
+    capabilitiesProgress: 0,
+    capabilitiesFocus: 0,
+    capabilityMode: 0,
+    capabilityAccentR: DEFAULT_WORK_ACCENT[0],
+    capabilityAccentG: DEFAULT_WORK_ACCENT[1],
+    capabilityAccentB: DEFAULT_WORK_ACCENT[2],
     disciplineBias: 0.35,
     scrollVelocity: 0,
     dampedScrollVelocity: 0,
@@ -102,6 +140,13 @@ class StageBridgeImpl {
     heroSlotCenterY: 0.5,
     heroSlotWidth: 0.36,
     heroSlotHeight: 0.42,
+    scrollY: 0,
+    capabilitiesSlotActive: false,
+    capabilitiesSlotCenterX: 0.62,
+    capabilitiesSlotDocCenterY: 0,
+    capabilitiesSlotWidth: 0.42,
+    capabilitiesSlotHeight: 0.28,
+    capabilitiesSlotViewportHeight: 900,
   };
 
   get state(): ReadonlyStageState {
@@ -113,6 +158,12 @@ class StageBridgeImpl {
     this.snapshot.workAccentR = this._workAccentR;
     this.snapshot.workAccentG = this._workAccentG;
     this.snapshot.workAccentB = this._workAccentB;
+    this.snapshot.capabilitiesProgress = this._capabilitiesProgress;
+    this.snapshot.capabilitiesFocus = this._capabilitiesFocus;
+    this.snapshot.capabilityMode = this._capabilityMode;
+    this.snapshot.capabilityAccentR = this._capabilityAccentR;
+    this.snapshot.capabilityAccentG = this._capabilityAccentG;
+    this.snapshot.capabilityAccentB = this._capabilityAccentB;
     this.snapshot.disciplineBias = this._disciplineBias;
     this.snapshot.scrollVelocity = this._scrollVelocity;
     this.snapshot.dampedScrollVelocity = this._dampedScrollVelocity;
@@ -128,12 +179,22 @@ class StageBridgeImpl {
     this.snapshot.heroSlotCenterY = this._heroSlotCenterY;
     this.snapshot.heroSlotWidth = this._heroSlotWidth;
     this.snapshot.heroSlotHeight = this._heroSlotHeight;
+    this.snapshot.scrollY = this._scrollY;
+    this.snapshot.capabilitiesSlotActive = this._capSlotActive;
+    this.snapshot.capabilitiesSlotCenterX = this._capSlotCenterX;
+    this.snapshot.capabilitiesSlotDocCenterY = this._capSlotDocCenterY;
+    this.snapshot.capabilitiesSlotWidth = this._capSlotWidth;
+    this.snapshot.capabilitiesSlotHeight = this._capSlotHeight;
+    this.snapshot.capabilitiesSlotViewportHeight = this._capSlotViewportHeight;
     return this.snapshot;
   }
 
-  setScroll(progress: number, velocity: number): void {
+  setScroll(progress: number, velocity: number, scrollY?: number): void {
     this._scrollProgress = Math.min(1, Math.max(0, progress));
     this._scrollVelocity = velocity;
+    if (typeof scrollY === 'number') {
+      this._scrollY = scrollY;
+    }
   }
 
   setHeroProgress(progress: number): void {
@@ -157,6 +218,22 @@ class StageBridgeImpl {
     this._targetWorkAccentR = r;
     this._targetWorkAccentG = g;
     this._targetWorkAccentB = b;
+  }
+
+  setCapabilitiesProgress(progress: number): void {
+    this._capabilitiesProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setCapabilitiesFocus(active: boolean): void {
+    this._targetCapabilitiesFocus = active ? 1 : 0;
+  }
+
+  setCapabilityDomain(modeIndex: 0 | 1 | 2, accentHex: string | null): void {
+    this._targetCapabilityMode = modeIndex;
+    const [r, g, b] = parseHexColor(accentHex);
+    this._targetCapabilityAccentR = r;
+    this._targetCapabilityAccentG = g;
+    this._targetCapabilityAccentB = b;
   }
 
   setDisciplineBias(bias: number): void {
@@ -191,6 +268,26 @@ class StageBridgeImpl {
     this._heroSlotCenterY = centerYRatio;
     this._heroSlotWidth = widthRatio;
     this._heroSlotHeight = heightRatio;
+  }
+
+  /**
+   * Stores document-space slot bounds for [data-capabilities-stage-slot].
+   * Updated only on init, resize, font-load, or island mount to eliminate per-frame DOM reads.
+   */
+  setCapabilitiesSlot(
+    active: boolean,
+    centerXRatio: number,
+    docCenterYPx: number,
+    widthRatio: number,
+    heightRatio: number,
+    viewportHeightPx: number
+  ): void {
+    this._capSlotActive = active;
+    this._capSlotCenterX = centerXRatio;
+    this._capSlotDocCenterY = docCenterYPx;
+    this._capSlotWidth = widthRatio;
+    this._capSlotHeight = heightRatio;
+    this._capSlotViewportHeight = viewportHeightPx;
   }
 
   setSceneWeights(jxWeight: number, fieldWeight: number, ambientIntensity = 1): void {
@@ -228,6 +325,11 @@ class StageBridgeImpl {
     this._workAccentR += (this._targetWorkAccentR - this._workAccentR) * workLerp;
     this._workAccentG += (this._targetWorkAccentG - this._workAccentG) * workLerp;
     this._workAccentB += (this._targetWorkAccentB - this._workAccentB) * workLerp;
+    this._capabilitiesFocus += (this._targetCapabilitiesFocus - this._capabilitiesFocus) * workLerp;
+    this._capabilityMode += (this._targetCapabilityMode - this._capabilityMode) * biasLerp;
+    this._capabilityAccentR += (this._targetCapabilityAccentR - this._capabilityAccentR) * workLerp;
+    this._capabilityAccentG += (this._targetCapabilityAccentG - this._capabilityAccentG) * workLerp;
+    this._capabilityAccentB += (this._targetCapabilityAccentB - this._capabilityAccentB) * workLerp;
   }
 
   reset(): void {
@@ -243,6 +345,17 @@ class StageBridgeImpl {
     this._workAccentR = DEFAULT_WORK_ACCENT[0];
     this._workAccentG = DEFAULT_WORK_ACCENT[1];
     this._workAccentB = DEFAULT_WORK_ACCENT[2];
+    this._capabilitiesProgress = 0;
+    this._targetCapabilitiesFocus = 0;
+    this._capabilitiesFocus = 0;
+    this._targetCapabilityMode = 0;
+    this._capabilityMode = 0;
+    this._targetCapabilityAccentR = DEFAULT_WORK_ACCENT[0];
+    this._targetCapabilityAccentG = DEFAULT_WORK_ACCENT[1];
+    this._targetCapabilityAccentB = DEFAULT_WORK_ACCENT[2];
+    this._capabilityAccentR = DEFAULT_WORK_ACCENT[0];
+    this._capabilityAccentG = DEFAULT_WORK_ACCENT[1];
+    this._capabilityAccentB = DEFAULT_WORK_ACCENT[2];
     this._targetDisciplineBias = 0.35;
     this._disciplineBias = 0.35;
     this._scrollVelocity = 0;
@@ -257,6 +370,8 @@ class StageBridgeImpl {
     this._fieldWeight = 0.2;
     this._ambientIntensity = 1;
     this._heroSlotActive = false;
+    this._scrollY = 0;
+    this._capSlotActive = false;
   }
 }
 

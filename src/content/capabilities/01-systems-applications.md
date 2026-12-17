@@ -6,5 +6,8 @@ domains:
   - "Software Engineering"
   - "Web Application Development"
   - "Desktop Application Development"
+  - "Backend & API Engineering"
+  - "Database Architecture"
+  - "Distributed Systems"
 technologies: ["TypeScript", "Rust", "Astro", "React", "Node.js", "Tauri"]
 ---

@@ -29,6 +29,12 @@ export interface ReadonlyStageState {
   readonly workAccentR: number;
   readonly workAccentG: number;
   readonly workAccentB: number;
+  readonly capabilitiesProgress: number;
+  readonly capabilitiesFocus: number;
+  readonly capabilityMode: number;
+  readonly capabilityAccentR: number;
+  readonly capabilityAccentG: number;
+  readonly capabilityAccentB: number;
   readonly disciplineBias: number;
   readonly scrollVelocity: number;
   readonly dampedScrollVelocity: number;
@@ -44,6 +50,13 @@ export interface ReadonlyStageState {
   readonly heroSlotCenterY: number;
   readonly heroSlotWidth: number;
   readonly heroSlotHeight: number;
+  readonly scrollY: number;
+  readonly capabilitiesSlotActive: boolean;
+  readonly capabilitiesSlotCenterX: number;
+  readonly capabilitiesSlotDocCenterY: number;
+  readonly capabilitiesSlotWidth: number;
+  readonly capabilitiesSlotHeight: number;
+  readonly capabilitiesSlotViewportHeight: number;
 }
 
 export interface StageContext {

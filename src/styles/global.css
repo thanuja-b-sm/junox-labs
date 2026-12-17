@@ -260,3 +260,22 @@ dialog.product-presentation-dialog {
 dialog.product-presentation-dialog::backdrop {
   background-color: #060911;
 }
+
+/* Capabilities 3D WebGL stage aperture vs. 2D SVG progressive fallback */
+html[data-webgl-active="true"] .cap-stage-window {
+  background-color: rgba(6, 9, 18, 0.18);
+}
+
+html[data-webgl-active="true"] .cap-fallback-svg {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cap-stage-window {
+    background-color: #060912;
+  }
+
+  .cap-fallback-svg {
+    display: block;
+  }
+}

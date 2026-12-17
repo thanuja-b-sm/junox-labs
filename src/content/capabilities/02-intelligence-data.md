@@ -6,5 +6,7 @@ domains:
   - "Artificial Intelligence"
   - "Machine Learning"
   - "Data Science & Analytics"
+  - "Intelligent Automation"
+  - "Applied AI Systems"
 technologies: ["Python", "PyTorch", "ONNX", "DuckDB", "Apache Arrow", "PostgreSQL"]
 ---

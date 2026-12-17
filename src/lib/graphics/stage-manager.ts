@@ -153,6 +153,33 @@ export class StageManager {
     stageBridge.setHeroSlot(true, centerXRatio, centerYRatio, widthRatio, heightRatio);
   }
 
+  syncCapabilitiesSlot(): void {
+    if (this.isDisposed || this.width === 0 || this.height === 0) return;
+
+    const slot = document.querySelector<HTMLElement>('[data-capabilities-stage-slot]');
+    if (!slot) {
+      stageBridge.setCapabilitiesSlot(false, 0.62, 0, 0.42, 0.28, this.height);
+      return;
+    }
+
+    const rect = slot.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const docCenterY = rect.top + window.scrollY + rect.height * 0.5;
+    const centerXRatio = (rect.left + rect.width * 0.5) / this.width;
+    const widthRatio = rect.width / this.width;
+    const heightRatio = rect.height / this.height;
+
+    stageBridge.setCapabilitiesSlot(
+      true,
+      centerXRatio,
+      docCenterY,
+      widthRatio,
+      heightRatio,
+      this.height
+    );
+  }
+
   private measureAndResize(): void {
     if (this.isDisposed || !this.renderer || !this.camera) return;
 
@@ -176,6 +203,7 @@ export class StageManager {
     }
 
     this.syncHeroSlot();
+    this.syncCapabilitiesSlot();
   }
 
   render(elapsedSec: number, deltaMs: number): void {

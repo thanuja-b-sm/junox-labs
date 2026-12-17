@@ -71,6 +71,9 @@ export class SpatialFieldScene implements StageModule {
         uWorkProgress: { value: 0 },
         uWorkFocus: { value: 0 },
         uWorkAccent: { value: new Vector3(0.024, 0.72, 0.94) },
+        uCapabilitiesProgress: { value: 0 },
+        uCapabilityMode: { value: 0 },
+        uCapabilityAccent: { value: new Vector3(0.024, 0.72, 0.94) },
       },
     });
 
@@ -103,10 +106,22 @@ export class SpatialFieldScene implements StageModule {
       state.workAccentG,
       state.workAccentB
     );
+    this.material.uniforms.uCapabilitiesProgress.value = state.capabilitiesProgress;
+    this.material.uniforms.uCapabilityMode.value = state.capabilityMode;
+    (this.material.uniforms.uCapabilityAccent.value as Vector3).set(
+      state.capabilityAccentR,
+      state.capabilityAccentG,
+      state.capabilityAccentB
+    );
 
-    // Subtle field rotation coupled to scroll state
-    this.points.rotation.x = -0.18 + state.scrollProgress * 0.22 + state.companyProgress * 0.08;
-    this.points.rotation.y = state.pointerX * 0.08 + (state.disciplineBias - 0.35) * 0.08;
+    // Subtle field rotation coupled to scroll state + active capability focus
+    const capInfluence = Math.sin(state.capabilitiesProgress * Math.PI);
+    this.points.rotation.x =
+      -0.18 + state.scrollProgress * 0.22 + state.companyProgress * 0.08 + capInfluence * 0.05;
+    this.points.rotation.y =
+      state.pointerX * 0.08 +
+      (state.disciplineBias - 0.35) * 0.08 +
+      (state.capabilityMode - 1) * capInfluence * 0.06;
     this.points.visible = state.fieldWeight > 0.01;
   }
 

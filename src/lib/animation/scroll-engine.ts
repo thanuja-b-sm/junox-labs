@@ -20,6 +20,7 @@ interface ScrollEngineState {
   heroScrollTrigger: ScrollTrigger | null;
   companyScrollTrigger: ScrollTrigger | null;
   workScrollTrigger: ScrollTrigger | null;
+  capabilitiesScrollTrigger: ScrollTrigger | null;
   tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
@@ -42,6 +43,7 @@ const state: ScrollEngineState = {
   heroScrollTrigger: null,
   companyScrollTrigger: null,
   workScrollTrigger: null,
+  capabilitiesScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
@@ -189,8 +191,15 @@ export function refreshScrollTriggers(delayMs = 120): void {
   }
   state.refreshTimer = window.setTimeout(() => {
     ScrollTrigger.refresh();
+    state.stageManager?.syncCapabilitiesSlot();
     state.refreshTimer = null;
   }, delayMs);
+}
+
+export function syncStageSlots(): void {
+  if (typeof window === 'undefined') return;
+  state.stageManager?.syncHeroSlot();
+  state.stageManager?.syncCapabilitiesSlot();
 }
 
 export function destroyScrollEngine(): void {
@@ -243,6 +252,11 @@ export function destroyScrollEngine(): void {
     state.workScrollTrigger = null;
   }
 
+  if (state.capabilitiesScrollTrigger) {
+    state.capabilitiesScrollTrigger.kill();
+    state.capabilitiesScrollTrigger = null;
+  }
+
   if (state.sectionHooks) {
     state.sectionHooks.revert();
     state.sectionHooks = null;
@@ -285,7 +299,7 @@ export function initScrollEngine(): () => void {
       start: 'top top',
       end: 'bottom bottom',
       onUpdate: (self) => {
-        stageBridge.setScroll(self.progress, self.getVelocity() / 1000);
+        stageBridge.setScroll(self.progress, self.getVelocity() / 1000, self.scroll());
       },
     });
 
@@ -321,6 +335,18 @@ export function initScrollEngine(): () => void {
         end: 'bottom top',
         onUpdate: (self) => {
           stageBridge.setWorkProgress(self.progress);
+        },
+      });
+    }
+
+    const capabilitiesEl = document.querySelector<HTMLElement>('[data-section="capabilities"]');
+    if (capabilitiesEl) {
+      state.capabilitiesScrollTrigger = ScrollTrigger.create({
+        trigger: capabilitiesEl,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          stageBridge.setCapabilitiesProgress(self.progress);
         },
       });
     }
@@ -376,6 +402,7 @@ export function initScrollEngine(): () => void {
       if (state.sectionHooks) {
         ScrollTrigger.refresh();
         state.stageManager?.syncHeroSlot();
+        state.stageManager?.syncCapabilitiesSlot();
       }
     });
   }

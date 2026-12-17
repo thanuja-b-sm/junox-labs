@@ -1,6 +1,8 @@
 uniform float uWorkProgress;
 uniform float uWorkFocus;
 uniform vec3 uWorkAccent;
+uniform float uCapabilitiesProgress;
+uniform vec3 uCapabilityAccent;
 
 varying float vAlpha;
 varying float vColorMix;
@@ -19,6 +21,9 @@ void main() {
   float workBand = smoothstep(0.05, 0.3, uWorkProgress) * (1.0 - smoothstep(0.82, 1.0, uWorkProgress));
   float accentMix = clamp(workBand * 0.25 + uWorkFocus * 0.35, 0.0, 0.55);
   color = mix(color, uWorkAccent, accentMix);
+
+  float capBand = smoothstep(0.06, 0.34, uCapabilitiesProgress) * (1.0 - smoothstep(0.80, 1.0, uCapabilitiesProgress));
+  color = mix(color, uCapabilityAccent, clamp(capBand * 0.42, 0.0, 0.5));
 
   gl_FragColor = vec4(color, disc * vAlpha);
 }

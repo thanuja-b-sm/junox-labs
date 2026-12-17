@@ -8,6 +8,9 @@ uniform float uFieldWeight;
 uniform float uWorkProgress;
 uniform float uWorkFocus;
 uniform vec3 uWorkAccent;
+uniform float uCapabilitiesProgress;
+uniform float uCapabilityFocus;
+uniform vec3 uCapabilityAccent;
 
 varying vec2 vUv;
 
@@ -85,10 +88,18 @@ void main() {
   float accentWeight = clamp(workBand * 0.24 + uWorkFocus * 0.28, 0.0, 0.45);
   mixedField = mix(mixedField, uWorkAccent, accentWeight);
 
+  // Capabilities optical field shift downstream of #work
+  float capBand = smoothstep(0.06, 0.34, uCapabilitiesProgress) * (1.0 - smoothstep(0.80, 1.0, uCapabilitiesProgress));
+  float capWeight = clamp(capBand * 0.26 + uCapabilityFocus * 0.14, 0.0, 0.42);
+  mixedField = mix(mixedField, uCapabilityAccent, capWeight);
+
+  vec3 activePointerTint = mix(mix(cyanField, violetField, 0.5), uWorkAccent, accentWeight * 0.85);
+  activePointerTint = mix(activePointerTint, uCapabilityAccent, capWeight * 0.9);
+
   float fieldDensity = (cyanMask * 0.55 + violetMask * 0.45) * (0.14 + velBoost * 0.12 + uFieldWeight * 0.05);
   vec3 color = baseVoid;
   color += mixedField * fieldDensity * uIntensity;
-  color += mix(mix(cyanField, violetField, 0.5), uWorkAccent, accentWeight * 0.85) * pointerGlow * uIntensity;
+  color += activePointerTint * pointerGlow * uIntensity;
 
   // Subtle vignette preserving high legibility behind DOM typography
   float vignette = smoothstep(1.35, 0.22, length(centered));

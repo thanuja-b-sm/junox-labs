@@ -32,6 +32,9 @@ export class AmbientScene implements StageModule {
         uWorkProgress: { value: 0 },
         uWorkFocus: { value: 0 },
         uWorkAccent: { value: new Vector3(0.024, 0.72, 0.94) },
+        uCapabilitiesProgress: { value: 0 },
+        uCapabilityFocus: { value: 0 },
+        uCapabilityAccent: { value: new Vector3(0.024, 0.72, 0.94) },
       },
     });
 
@@ -62,6 +65,13 @@ export class AmbientScene implements StageModule {
       state.workAccentR,
       state.workAccentG,
       state.workAccentB
+    );
+    this.material.uniforms.uCapabilitiesProgress.value = state.capabilitiesProgress;
+    this.material.uniforms.uCapabilityFocus.value = state.capabilitiesFocus;
+    (this.material.uniforms.uCapabilityAccent.value as Vector3).set(
+      state.capabilityAccentR,
+      state.capabilityAccentG,
+      state.capabilityAccentB
     );
   }
 
