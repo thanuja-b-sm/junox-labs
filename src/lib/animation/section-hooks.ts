@@ -1,3 +1,4 @@
+import { stageBridge } from '@/lib/graphics/stage-bridge';
 import {
   createRevealAnimation,
   gsap,
@@ -43,6 +44,25 @@ function updateActiveNavLink(activeId: string): void {
   });
 }
 
+function setActiveCompanyDiscipline(activeIdx: number): void {
+  const nodes = document.querySelectorAll<HTMLElement>('[data-loop-node]');
+  nodes.forEach((node) => {
+    node.dataset.active = node.dataset.loopNode === String(activeIdx) ? 'true' : 'false';
+  });
+
+  const rows = document.querySelectorAll<HTMLElement>('[data-discipline-row]');
+  rows.forEach((row) => {
+    const isMatch = row.dataset.disciplineRow === String(activeIdx);
+    row.dataset.active = isMatch ? 'true' : 'false';
+    if (isMatch) {
+      const bias = Number(row.dataset.disciplineBias ?? '0.35');
+      if (!Number.isNaN(bias)) {
+        stageBridge.setDisciplineBias(bias);
+      }
+    }
+  });
+}
+
 /**
  * Registers animation hooks across all seven sections using gsap.matchMedia()
  * so desktop, mobile, and reduced-motion states clean up deterministically.
@@ -78,6 +98,7 @@ export function initSectionHooks(): SectionHooksHandle {
 
   // Desktop & tablet Hero + subtle section demonstration reveals
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    const cleanups: Array<() => void> = [];
     const heroSection = document.querySelector<HTMLElement>('[data-section="hero"]');
     const heroContentItems = heroSection?.querySelectorAll<HTMLElement>(
       '[data-animate="hero-eyebrow"], [data-animate="hero-title"], [data-animate="hero-desc"], [data-animate="hero-actions"], [data-animate="hero-disciplines"]'
@@ -150,6 +171,46 @@ export function initSectionHooks(): SectionHooksHandle {
         });
       }
 
+      if (section.dataset.section === 'company') {
+        const rules = section.querySelectorAll<HTMLElement>('[data-animate="rule"]');
+        if (rules.length > 0) {
+          gsap.from(rules, {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 0.75,
+            stagger: 0.1,
+            ease: 'power2.out',
+            immediateRender: false,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 84%',
+              once: true,
+            },
+          });
+        }
+
+        const disciplineRows = section.querySelectorAll<HTMLElement>('[data-discipline-row]');
+
+        disciplineRows.forEach((row, idx) => {
+          ScrollTrigger.create({
+            trigger: row,
+            start: 'top 68%',
+            end: 'bottom 46%',
+            onEnter: () => setActiveCompanyDiscipline(idx),
+            onEnterBack: () => setActiveCompanyDiscipline(idx),
+          });
+
+          const onActivate = () => setActiveCompanyDiscipline(idx);
+          row.addEventListener('mouseenter', onActivate, { passive: true });
+          row.addEventListener('focusin', onActivate);
+          cleanups.push(() => {
+            row.removeEventListener('mouseenter', onActivate);
+            row.removeEventListener('focusin', onActivate);
+          });
+        });
+      }
+
       const staggerGroup = section.querySelector<HTMLElement>('[data-animate-group]');
       const staggerItems = section.querySelectorAll<HTMLElement>('[data-animate="stagger"]');
       if (staggerGroup && staggerItems.length > 0) {
@@ -161,6 +222,10 @@ export function initSectionHooks(): SectionHooksHandle {
         });
       }
     });
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
   });
 
   // Mobile: lighter vertical motion, no heavy ambient loops or pointer tracking

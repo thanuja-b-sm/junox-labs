@@ -5,6 +5,9 @@ type SceneChangeListener = (scene: ActiveVisualScene) => void;
 class StageBridgeImpl {
   private _scrollProgress = 0;
   private _heroProgress = 0;
+  private _companyProgress = 0;
+  private _targetDisciplineBias = 0.35;
+  private _disciplineBias = 0.35;
   private _scrollVelocity = 0;
   private _dampedScrollVelocity = 0;
   private _targetPointerX = 0;
@@ -30,6 +33,8 @@ class StageBridgeImpl {
   private readonly snapshot: {
     scrollProgress: number;
     heroProgress: number;
+    companyProgress: number;
+    disciplineBias: number;
     scrollVelocity: number;
     dampedScrollVelocity: number;
     pointerX: number;
@@ -47,6 +52,8 @@ class StageBridgeImpl {
   } = {
     scrollProgress: 0,
     heroProgress: 0,
+    companyProgress: 0,
+    disciplineBias: 0.35,
     scrollVelocity: 0,
     dampedScrollVelocity: 0,
     pointerX: 0,
@@ -66,6 +73,8 @@ class StageBridgeImpl {
   get state(): ReadonlyStageState {
     this.snapshot.scrollProgress = this._scrollProgress;
     this.snapshot.heroProgress = this._heroProgress;
+    this.snapshot.companyProgress = this._companyProgress;
+    this.snapshot.disciplineBias = this._disciplineBias;
     this.snapshot.scrollVelocity = this._scrollVelocity;
     this.snapshot.dampedScrollVelocity = this._dampedScrollVelocity;
     this.snapshot.pointerX = this._pointerX;
@@ -90,6 +99,14 @@ class StageBridgeImpl {
 
   setHeroProgress(progress: number): void {
     this._heroProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setCompanyProgress(progress: number): void {
+    this._companyProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setDisciplineBias(bias: number): void {
+    this._targetDisciplineBias = Math.min(1, Math.max(0, bias));
   }
 
   setPointer(normalizedX: number, normalizedY: number, active = true): void {
@@ -145,16 +162,21 @@ class StageBridgeImpl {
     const dt = Math.min(0.05, Math.max(0.001, deltaMs / 1000));
     const pointerLerp = 1 - Math.exp(-7.0 * dt);
     const velocityLerp = 1 - Math.exp(-6.0 * dt);
+    const biasLerp = 1 - Math.exp(-4.5 * dt);
 
     this._pointerX += (this._targetPointerX - this._pointerX) * pointerLerp;
     this._pointerY += (this._targetPointerY - this._pointerY) * pointerLerp;
     this._dampedScrollVelocity +=
       (this._scrollVelocity - this._dampedScrollVelocity) * velocityLerp;
+    this._disciplineBias += (this._targetDisciplineBias - this._disciplineBias) * biasLerp;
   }
 
   reset(): void {
     this._scrollProgress = 0;
     this._heroProgress = 0;
+    this._companyProgress = 0;
+    this._targetDisciplineBias = 0.35;
+    this._disciplineBias = 0.35;
     this._scrollVelocity = 0;
     this._dampedScrollVelocity = 0;
     this._targetPointerX = 0;

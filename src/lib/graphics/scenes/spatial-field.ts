@@ -61,6 +61,8 @@ export class SpatialFieldScene implements StageModule {
       uniforms: {
         uTime: { value: 0 },
         uScrollProgress: { value: 0 },
+        uCompanyProgress: { value: 0 },
+        uDisciplineBias: { value: 0.35 },
         uScrollVelocity: { value: 0 },
         uPointer: { value: new Vector2(0, 0) },
         uPointScale: { value: Math.min(window.devicePixelRatio || 1, maxDpr) },
@@ -85,13 +87,15 @@ export class SpatialFieldScene implements StageModule {
     this.pointerScratch.set(state.pointerX, state.pointerY);
     this.material.uniforms.uTime.value = elapsedSec;
     this.material.uniforms.uScrollProgress.value = state.scrollProgress;
+    this.material.uniforms.uCompanyProgress.value = state.companyProgress;
+    this.material.uniforms.uDisciplineBias.value = state.disciplineBias;
     this.material.uniforms.uScrollVelocity.value = state.dampedScrollVelocity;
     this.material.uniforms.uPointer.value.copy(this.pointerScratch);
     this.material.uniforms.uFieldWeight.value = state.fieldWeight;
 
     // Subtle field rotation coupled to scroll state
-    this.points.rotation.x = -0.18 + state.scrollProgress * 0.24;
-    this.points.rotation.y = state.pointerX * 0.08;
+    this.points.rotation.x = -0.18 + state.scrollProgress * 0.22 + state.companyProgress * 0.08;
+    this.points.rotation.y = state.pointerX * 0.08 + (state.disciplineBias - 0.35) * 0.08;
     this.points.visible = state.fieldWeight > 0.01;
   }
 

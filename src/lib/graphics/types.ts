@@ -23,6 +23,8 @@ export type ActiveVisualScene = 'jx' | 'ambient';
 export interface ReadonlyStageState {
   readonly scrollProgress: number;
   readonly heroProgress: number;
+  readonly companyProgress: number;
+  readonly disciplineBias: number;
   readonly scrollVelocity: number;
   readonly dampedScrollVelocity: number;
   readonly pointerX: number;

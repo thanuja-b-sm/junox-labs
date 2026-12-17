@@ -1,34 +1,237 @@
 ---
 import SectionLabel from '@/components/ui/SectionLabel.astro';
+
+interface DisciplineEntry {
+  index: string;
+  title: string;
+  description: string;
+  keywords: readonly string[];
+  accentColor: string;
+  accentGradient: string;
+  fieldBias: string;
+}
+
+const DISCIPLINES: readonly DisciplineEntry[] = [
+  {
+    index: '01',
+    title: 'Production Engineering',
+    description:
+      'Building reliable software, platforms and systems designed for real-world applications.',
+    keywords: ['Software Engineering', 'Web Applications', 'Desktop Systems'],
+    accentColor: '#22d3ee',
+    accentGradient: 'from-[#22d3ee]/85 to-[#5294ff]/85',
+    fieldBias: '0.08',
+  },
+  {
+    index: '02',
+    title: 'Applied Intelligence',
+    description:
+      'Applying AI, machine learning and analytical thinking to solve meaningful problems.',
+    keywords: ['Artificial Intelligence', 'Machine Learning', 'Data Science & Analytics'],
+    accentColor: '#60a5fa',
+    accentGradient: 'from-[#5294ff]/85 to-[#818cf8]/85',
+    fieldBias: '0.48',
+  },
+  {
+    index: '03',
+    title: 'Experimental R&D',
+    description:
+      'Exploring emerging technologies, testing ideas and developing unconventional solutions.',
+    keywords: ['Experimental Products', 'Applied Research', 'Interactive Systems'],
+    accentColor: '#a855f7',
+    accentGradient: 'from-[#818cf8]/85 to-[#a855f7]/85',
+    fieldBias: '0.92',
+  },
+] as const;
 ---
 
-<section id="company" data-section="company" class="border-t border-[var(--color-border-subtle)]">
-  <div class="section-shell grid gap-12 lg:grid-cols-12 lg:items-start">
-    <div class="space-y-5 lg:col-span-5" data-animate="reveal">
-      <SectionLabel index="02" label="Company" />
-      <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
-        Broad technical capability unified under one laboratory.
-      </h2>
+<section id="company" data-section="company" class="relative overflow-x-clip">
+  <!-- Top atmospheric bridge matching Hero's bottom fade for seamless spatial continuity -->
+  <div aria-hidden="true" class="company-top-bridge pointer-events-none absolute inset-x-0 top-0 h-32"></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-[var(--container-max)] bg-gradient-to-r from-transparent via-[var(--color-border-subtle)] to-transparent"
+  ></div>
+
+  <div class="section-shell relative z-10 space-y-14 lg:space-y-20">
+    <!-- Upper Tier: Asymmetric Editorial Statement & Company Thesis -->
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <div class="space-y-5 lg:col-span-7" data-animate="reveal">
+        <SectionLabel index="02" label="Company" />
+        <h2
+          class="heading-balance text-[length:var(--text-display-lg)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--color-ink)]"
+        >
+          Broad technical capability,<br class="hidden sm:inline" />
+          <span class="company-headline-accent"> unified under one laboratory.</span>
+        </h2>
+        <div
+          aria-hidden="true"
+          data-animate="rule"
+          class="h-px w-24 bg-gradient-to-r from-[#22d3ee]/75 via-[#5294ff]/65 to-transparent"
+        ></div>
+      </div>
+
+      <div class="space-y-5 lg:col-span-5 lg:pb-1" data-animate="reveal">
+        <p class="prose-pretty text-[length:var(--text-body-lg)] leading-relaxed text-[var(--color-ink)]">
+          Junox Labs brings software engineering, intelligent systems, data science and experimental research together under one independent technology company.
+        </p>
+        <p class="prose-pretty text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+          Rather than separating product delivery from research, each discipline feeds the next—turning foundational architecture, analytical models, and exploratory prototypes into one continuous engineering practice.
+        </p>
+      </div>
     </div>
 
-    <div class="space-y-6 lg:col-span-7">
-      <p data-animate="reveal" class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]">
-        Junox Labs builds production systems and exploratory software across multiple computing disciplines. Rather than splitting engineering, intelligence, and design into disconnected silos, each project blends systems architecture with applied research.
-      </p>
-      <div class="grid gap-4 sm:grid-cols-2" data-animate-group>
-        <div data-animate="stagger" class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
-          <h3 class="text-base font-semibold text-[var(--color-ink)]">Production Engineering</h3>
-          <p class="mt-2 text-sm text-[var(--color-ink-secondary)]">
-            Resilient software, web platforms, and native-grade desktop applications engineered for measurable speed and maintainability.
+    <!-- Horizon Connector -->
+    <div
+      aria-hidden="true"
+      data-animate="rule"
+      class="h-px w-full bg-gradient-to-r from-[var(--color-border-strong)] via-[var(--color-border-subtle)] to-transparent"
+    ></div>
+
+    <!-- Lower Tier: Connected Loop Spine + Interdependent Discipline Sequence -->
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Architectural Loop Rail -->
+      <aside aria-label="Integrated laboratory loop" class="lg:col-span-4">
+        <div class="space-y-5 lg:sticky lg:top-28" data-animate="reveal">
+          <div class="space-y-2">
+            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
+              Integrated Model
+            </p>
+            <p class="prose-pretty text-sm text-[var(--color-ink-secondary)]">
+              Engineering grounds intelligence in reality; intelligence sharpens engineering; R&amp;D expands both.
+            </p>
+          </div>
+
+          <!-- Compact horizontal loop bar on mobile/tablet; vertical node spine on desktop -->
+          <ol class="m-0 grid list-none grid-cols-3 gap-3 border-y border-[var(--color-border-subtle)] px-0 py-4 lg:grid-cols-1 lg:gap-0 lg:border-y-0 lg:border-l lg:border-[var(--color-border-subtle)] lg:py-0 lg:pl-5">
+            {
+              DISCIPLINES.map((item, idx) => (
+                <li
+                  data-loop-node={idx}
+                  data-active={idx === 0 ? 'true' : 'false'}
+                  class="company-loop-node group relative flex flex-col gap-1 lg:py-3.5"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      class="company-loop-dot h-2 w-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-canvas)] transition-colors"
+                      style={`--node-color: ${item.accentColor};`}
+                    ></span>
+                    <span class="font-mono text-[11px] text-[var(--color-ink-muted)]">
+                      {item.index}
+                    </span>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--color-ink-secondary)] transition-colors lg:text-sm">
+                    {item.title}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+
+          <p class="hidden font-mono text-[11px] text-[var(--color-ink-muted)] lg:block">
+            01 &rarr; 02 &rarr; 03 &rarr; 01 continuous cycle
           </p>
         </div>
-        <div data-animate="stagger" class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
-          <h3 class="text-base font-semibold text-[var(--color-ink)]">Applied Intelligence &amp; R&amp;D</h3>
-          <p class="mt-2 text-sm text-[var(--color-ink-secondary)]">
-            Machine learning pipelines, analytical computing, and experimental digital products that turn complex data into durable tools.
-          </p>
-        </div>
+      </aside>
+
+      <!-- Connected Sequence of Three Disciplines (No Card Boxes) -->
+      <div
+        data-animate-group
+        class="divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)] lg:col-span-8"
+      >
+        {
+          DISCIPLINES.map((discipline, idx) => (
+            <article
+              data-animate="stagger"
+              data-discipline-row={idx}
+              data-discipline-bias={discipline.fieldBias}
+              class="company-discipline-row group relative py-8 first:pt-2 last:pb-2 sm:py-9 lg:first:pt-0 lg:last:pb-6"
+            >
+              <div class="grid gap-4 sm:grid-cols-[4.5rem_1fr] sm:items-baseline sm:gap-6">
+                <div class="flex items-center gap-3 sm:block sm:space-y-2.5">
+                  <span class="font-mono text-xs tracking-wider text-[var(--color-ink-muted)]">
+                    {discipline.index}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'block h-px w-8 bg-gradient-to-r transition-all duration-300 group-hover:w-12',
+                      discipline.accentGradient,
+                    ]}
+                  ></span>
+                </div>
+
+                <div class="space-y-3.5">
+                  <h3 class="text-xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-2xl">
+                    {discipline.title}
+                  </h3>
+
+                  <p class="prose-pretty text-sm leading-relaxed text-[var(--color-ink-secondary)] sm:text-base">
+                    {discipline.description}
+                  </p>
+
+                  <ul class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 list-none m-0 p-0">
+                    {discipline.keywords.map((keyword, kIdx) => (
+                      <li class="inline-flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.13em] text-[var(--color-ink-muted)]">
+                        {kIdx > 0 && (
+                          <span aria-hidden="true" class="text-[var(--color-border-strong)]">
+                            /
+                          </span>
+                        )}
+                        <span>{keyword}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))
+        }
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .company-top-bridge {
+    background: linear-gradient(
+      to bottom,
+      rgba(13, 17, 26, 0.78) 0%,
+      rgba(13, 17, 26, 0.28) 55%,
+      transparent 100%
+    );
+  }
+
+  .company-headline-accent {
+    background: linear-gradient(105deg, #f5f9ff 10%, #a5d8ff 62%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .company-loop-node[data-active='true'] .company-loop-dot {
+    background-color: var(--node-color, var(--color-accent-bright));
+    border-color: var(--node-color, var(--color-accent-bright));
+    box-shadow: 0 0 12px color-mix(in oklab, var(--node-color, #5294ff) 65%, transparent);
+  }
+
+  .company-loop-node[data-active='true'] > span:last-child {
+    color: var(--color-ink);
+  }
+
+  .company-discipline-row {
+    transition: opacity 0.3s ease;
+  }
+
+  .company-discipline-row[data-active='true'] h3 {
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .company-discipline-row,
+    .company-loop-dot {
+      transition: none;
+    }
+  }
+</style>

@@ -18,6 +18,7 @@ interface ScrollEngineState {
   stageManager: StageManager | null;
   globalScrollTrigger: ScrollTrigger | null;
   heroScrollTrigger: ScrollTrigger | null;
+  companyScrollTrigger: ScrollTrigger | null;
   tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
@@ -38,6 +39,7 @@ const state: ScrollEngineState = {
   stageManager: null,
   globalScrollTrigger: null,
   heroScrollTrigger: null,
+  companyScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
@@ -229,6 +231,11 @@ export function destroyScrollEngine(): void {
     state.heroScrollTrigger = null;
   }
 
+  if (state.companyScrollTrigger) {
+    state.companyScrollTrigger.kill();
+    state.companyScrollTrigger = null;
+  }
+
   if (state.sectionHooks) {
     state.sectionHooks.revert();
     state.sectionHooks = null;
@@ -283,6 +290,18 @@ export function initScrollEngine(): () => void {
         end: 'bottom top',
         onUpdate: (self) => {
           stageBridge.setHeroProgress(self.progress);
+        },
+      });
+    }
+
+    const companyEl = document.querySelector<HTMLElement>('[data-section="company"]');
+    if (companyEl) {
+      state.companyScrollTrigger = ScrollTrigger.create({
+        trigger: companyEl,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          stageBridge.setCompanyProgress(self.progress);
         },
       });
     }
