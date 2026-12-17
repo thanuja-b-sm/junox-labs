@@ -209,7 +209,7 @@ export function ProductGalleryIsland({ products }: ProductGalleryIslandProps) {
             type="button"
             aria-pressed={activeFilter === 'all'}
             onClick={() => setActiveFilter('all')}
-            className={`cursor-pointer border-b pb-1 font-mono text-xs transition-colors ${
+            className={`inline-flex min-h-10 cursor-pointer items-center border-b px-1 font-mono text-xs transition-colors ${
               activeFilter === 'all'
                 ? 'border-[var(--color-accent-bright)] text-[var(--color-ink)]'
                 : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink-secondary)]'
@@ -226,7 +226,7 @@ export function ProductGalleryIsland({ products }: ProductGalleryIslandProps) {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(domain)}
-                className={`cursor-pointer border-b pb-1 font-mono text-xs transition-colors ${
+                className={`inline-flex min-h-10 cursor-pointer items-center border-b px-1 font-mono text-xs transition-colors ${
                   isActive
                     ? 'border-[var(--color-accent-bright)] text-[var(--color-ink)]'
                     : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink-secondary)]'

@@ -36,12 +36,78 @@ import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
       </ul>
     </nav>
 
-    <a
-      href="#contact"
-      class="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-4 py-1.5 text-xs font-mono uppercase tracking-wider text-[var(--color-ink)] no-underline transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-bright)]"
-    >
-      <span>Initiate</span>
-      <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]"></span>
-    </a>
+    <div class="flex items-center gap-2.5">
+      <a
+        href="#contact"
+        class="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-4 py-1.5 text-xs font-mono uppercase tracking-wider text-[var(--color-ink)] no-underline transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-bright)]"
+      >
+        <span>Initiate</span>
+        <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]"></span>
+      </a>
+
+      <!-- Minimal Accessible Mobile Navigation Disclosure (< md) -->
+      <details data-mobile-nav class="relative md:hidden">
+        <summary
+          aria-label="Open section navigation"
+          class="inline-flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] [&::-webkit-details-marker]:hidden"
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            class="stroke-current"
+          >
+            <path d="M2.5 5h11M2.5 11h11" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </summary>
+
+        <nav
+          aria-label="Mobile sections"
+          class="absolute top-12 right-0 z-50 w-56 rounded-xl border border-[var(--color-border-strong)] bg-[#0a0f18]/95 p-2 shadow-2xl backdrop-blur-xl"
+        >
+          <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
+            {
+              NAV_LINKS.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    data-nav-link={link.id}
+                    class="flex min-h-11 items-center rounded-lg px-3.5 text-sm text-[var(--color-ink-secondary)] no-underline transition-colors hover:bg-white/[0.05] hover:text-[var(--color-ink)]"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
+
+<script>
+  const detailsEl = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  if (detailsEl && !detailsEl.dataset.bound) {
+    detailsEl.dataset.bound = 'true';
+    detailsEl.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('a')) {
+        detailsEl.open = false;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && detailsEl.open) {
+        detailsEl.open = false;
+        detailsEl.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (detailsEl.open && !detailsEl.contains(event.target as Node)) {
+        detailsEl.open = false;
+      }
+    });
+  }
+</script>

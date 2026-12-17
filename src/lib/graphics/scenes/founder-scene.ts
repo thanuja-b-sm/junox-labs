@@ -85,6 +85,9 @@ export class FounderScene implements StageModule {
   private readonly tempColor = new Color();
 
   init(context: StageContext): void {
+    this.isDisposed = false;
+    this.textureRequested = false;
+    this.textureReady = false;
     this.context = context;
     const root = new Group();
     root.name = 'LivingApertureFounderStage';
@@ -280,15 +283,15 @@ export class FounderScene implements StageModule {
       this.ensurePortraitTextureLoaded();
     }
 
-    const fadeIn = smoothstep(0.02, 0.16, state.founderProgress);
-    const fadeOut = 1 - smoothstep(0.84, 0.99, state.founderProgress);
+    const fadeIn = smoothstep(0.01, 0.11, state.founderProgress);
+    const fadeOut = 1 - smoothstep(0.86, 0.99, state.founderProgress);
     const visibilityAlpha = fadeIn * fadeOut;
 
     const isVisible =
       this.textureReady &&
       state.founderSlotActive &&
-      state.founderProgress > 0.01 &&
-      state.founderProgress < 0.99 &&
+      state.founderProgress > 0.005 &&
+      state.founderProgress < 0.995 &&
       visibilityAlpha > 0.01;
 
     this.root.visible = isVisible;
@@ -321,7 +324,7 @@ export class FounderScene implements StageModule {
     const story = state.founderStoryProgress;
 
     // Luminance reveal drives rim-first optical exposure on entrance
-    const reveal = smoothstep(0.03, 0.26, state.founderProgress);
+    const reveal = smoothstep(0.01, 0.18, state.founderProgress);
 
     this.pointerScratch.set(state.pointerX * pointerMul, state.pointerY * pointerMul);
     this.portraitMaterial.uniforms.uTime.value = elapsedSec;
@@ -372,6 +375,8 @@ export class FounderScene implements StageModule {
 
   dispose(): void {
     this.isDisposed = true;
+    this.textureRequested = false;
+    this.textureReady = false;
     delete document.documentElement.dataset.founderWebglReady;
     if (this.context && this.root) {
       this.context.scene.remove(this.root);

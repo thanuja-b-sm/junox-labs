@@ -43,6 +43,7 @@ export function ProductPresentationOverlay({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
   const headerBlockRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const [renderedProduct, setRenderedProduct] = useState<ProductRecord | null>(product);
   const previousSlugRef = useRef<string | null>(null);
@@ -121,6 +122,9 @@ export function ProductPresentationOverlay({
       stageBridge.setWorkAccent(product.accent);
 
       const frameId = window.requestAnimationFrame(() => {
+        if (!wasAlreadyOpen) {
+          closeButtonRef.current?.focus({ preventScroll: true });
+        }
         if (scrollerRef.current) {
           scrollerRef.current.scrollTop = 0;
         }
@@ -332,6 +336,7 @@ export function ProductPresentationOverlay({
               </div>
 
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close project presentation"

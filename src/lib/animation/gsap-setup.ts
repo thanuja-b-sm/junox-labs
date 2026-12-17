@@ -14,6 +14,7 @@ export const MOTION_MEDIA_QUERIES = {
 export function registerGsapPlugins(): void {
   if (pluginsRegistered) return;
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   pluginsRegistered = true;
 }
 
@@ -46,11 +47,11 @@ export function createRevealAnimation(
   options: RevealOptions = {}
 ): gsap.core.Tween {
   const {
-    y = 18,
-    duration = 0.65,
+    y = 11,
+    duration = 0.54,
     delay = 0,
     stagger = 0,
-    start = 'top 88%',
+    start = 'top 93%',
   } = options;
 
   return gsap.from(targets, {
@@ -59,7 +60,7 @@ export function createRevealAnimation(
     duration,
     delay,
     stagger,
-    ease: 'power3.out',
+    ease: 'power2.out',
     immediateRender: false,
     clearProps: 'transform,opacity',
     scrollTrigger: {

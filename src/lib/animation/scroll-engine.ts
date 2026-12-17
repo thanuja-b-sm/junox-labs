@@ -69,20 +69,26 @@ function setupMotionClock(): Lenis | null {
   }
 
   const lenis = new Lenis({
-    lerp: 0.12,
-    wheelMultiplier: 0.95,
+    lerp: 0.145,
+    wheelMultiplier: 1.02,
     smoothWheel: true,
     syncTouch: false,
     autoRaf: false,
   });
 
-  lenis.on('scroll', ScrollTrigger.update);
+  lenis.on('scroll', ({ scroll }: { scroll: number }) => {
+    stageBridge.setScrollY(scroll);
+    ScrollTrigger.update();
+  });
 
   // Single unified rAF clock shared across Lenis, StageBridge damping, and Three.js
   const onTick = (timeSec: number, deltaMs: number) => {
     lenis.raf(timeSec * 1000);
-    stageBridge.tickDamping(deltaMs);
-    state.stageManager?.render(timeSec, deltaMs);
+    stageBridge.setScrollY(lenis.scroll);
+    if (!document.hidden) {
+      stageBridge.tickDamping(deltaMs);
+      state.stageManager?.render(timeSec, deltaMs);
+    }
   };
 
   gsap.ticker.add(onTick);
@@ -184,6 +190,16 @@ export function scrollToTarget(target: string | HTMLElement, offset = STICKY_HEA
 }
 
 export function setScrollLocked(locked: boolean): void {
+  if (typeof document !== 'undefined') {
+    if (locked) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.removeProperty('overflow');
+    }
+  }
+
+  state.stageManager?.setRenderPaused(locked);
+
   if (!state.lenis) return;
   if (locked) {
     state.lenis.stop();
@@ -217,6 +233,9 @@ export function syncStageSlots(): void {
 export function destroyScrollEngine(): void {
   state.epoch += 1;
   cancelScheduledGraphicsInit();
+  if (typeof document !== 'undefined') {
+    document.body.style.removeProperty('overflow');
+  }
 
   if (state.refreshTimer !== null) {
     window.clearTimeout(state.refreshTimer);

@@ -236,7 +236,8 @@ export function CapabilitiesExplorerIsland({ capabilities }: CapabilitiesExplore
           id={activePanelId}
           role="tabpanel"
           aria-labelledby={activeTabId}
-          className="space-y-6 rounded-2xl border border-white/[0.09] bg-[#080c14]/90 p-5 sm:p-7"
+          tabIndex={0}
+          className="space-y-6 rounded-2xl border border-white/[0.09] bg-[#080c14]/90 p-5 focus-visible:ring-2 focus-visible:ring-[var(--color-accent-bright)] focus-visible:outline-none sm:p-7"
         >
           {/* Active Discipline Header */}
           <div className="space-y-2 border-b border-white/[0.07] pb-5">

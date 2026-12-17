@@ -60,21 +60,33 @@ function registerFounderMomentTimeline(section: HTMLElement): void {
       trigger: track,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.35,
+      scrub: 0.22,
     },
   });
 
-  // 0.00 -> 0.25 hold Moment 01; 0.25 -> 0.33 crossfade Moment 01 out -> Moment 02 in
-  tl.to(moments[0], { opacity: 0, y: -14, pointerEvents: 'none', duration: 0.09 }, 0.22)
-    .to(moments[1], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.1 }, 0.27)
-    // Hold Moment 02 until ~0.52, crossfade -> Moment 03
-    .to(moments[1], { opacity: 0, y: -14, pointerEvents: 'none', duration: 0.09 }, 0.52)
-    .to(moments[2], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.1 }, 0.57)
-    // Hold Moment 03 until ~0.78, crossfade -> Moment 04
-    .to(moments[2], { opacity: 0, y: -14, pointerEvents: 'none', duration: 0.09 }, 0.78)
-    .to(moments[3], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.12 }, 0.83)
-    // Pad total timeline duration explicitly to 1.00
-    .to({}, { duration: 0.05 }, 0.95);
+  // Continuous overlapping narrative choreography without flat slide plateaus
+  tl.to(moments[0], { opacity: 0, y: -12, pointerEvents: 'none', duration: 0.14, ease: 'power1.inOut' }, 0.16)
+    .fromTo(
+      moments[1],
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.14, ease: 'power2.out' },
+      0.21
+    )
+    .to(moments[1], { opacity: 0, y: -12, pointerEvents: 'none', duration: 0.14, ease: 'power1.inOut' }, 0.44)
+    .fromTo(
+      moments[2],
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.14, ease: 'power2.out' },
+      0.49
+    )
+    .to(moments[2], { opacity: 0, y: -12, pointerEvents: 'none', duration: 0.14, ease: 'power1.inOut' }, 0.72)
+    .fromTo(
+      moments[3],
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.14, ease: 'power2.out' },
+      0.77
+    )
+    .to({}, { duration: 0.09 }, 0.91);
 }
 
 function setActiveCompanyDiscipline(activeIdx: number): void {
@@ -193,13 +205,13 @@ export function initSectionHooks(): SectionHooksHandle {
     sections.forEach((section) => {
       if (section.dataset.section === 'hero') return;
 
-      const triggerStart = section.dataset.section === 'footer' ? 'top 96%' : 'top 88%';
+      const triggerStart = section.dataset.section === 'footer' ? 'top 96%' : 'top 93%';
       const revealItems = section.querySelectorAll<HTMLElement>('[data-animate="reveal"]');
       if (revealItems.length > 0) {
         createRevealAnimation(revealItems, section, {
-          y: 16,
-          duration: 0.65,
-          stagger: 0.06,
+          y: 11,
+          duration: 0.52,
+          stagger: 0.05,
           start: triggerStart,
         });
       }
@@ -266,10 +278,10 @@ export function initSectionHooks(): SectionHooksHandle {
       const staggerItems = section.querySelectorAll<HTMLElement>('[data-animate="stagger"]');
       if (staggerGroup && staggerItems.length > 0) {
         createRevealAnimation(staggerItems, staggerGroup, {
-          y: 20,
-          duration: 0.6,
-          stagger: 0.07,
-          start: 'top 88%',
+          y: 12,
+          duration: 0.5,
+          stagger: 0.05,
+          start: 'top 92%',
         });
       }
     });

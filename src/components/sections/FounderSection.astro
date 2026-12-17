@@ -12,14 +12,14 @@ import { FOUNDER_PROFILE } from '@/data/founder';
 >
   <div
     aria-hidden="true"
-    class="pointer-events-none mx-auto h-px w-full max-w-[var(--container-max)] bg-gradient-to-r from-transparent via-[var(--color-border-subtle)] to-transparent"
+    class="pointer-events-none mx-auto h-px w-full max-w-[var(--container-max)] bg-gradient-to-r from-transparent via-[var(--color-border-subtle)]/40 to-transparent"
   />
 
   <!-- Continuous Full-Viewport Scroll Installation Track -->
   <div
     data-founder-track
     data-founder-slot-track
-    class="founder-track relative h-[240vh] md:h-[270vh]"
+    class="founder-track relative h-[185vh] md:h-[210vh]"
   >
     <div
       data-founder-stage-slot
@@ -35,6 +35,7 @@ import { FOUNDER_PROFILE } from '@/data/founder';
             height={960}
             loading="lazy"
             decoding="async"
+            fetchpriority="low"
             data-founder-portrait-img
             class="founder-portrait-fallback h-full w-full object-cover object-[50%_20%]"
           />

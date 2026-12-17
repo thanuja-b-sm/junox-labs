@@ -37,6 +37,7 @@ export class StageManager {
   private isDisposed = false;
   private isContextLost = false;
   private isDocumentHidden = false;
+  private isRenderPaused = false;
 
   private readonly handleWindowResize = () => this.measureAndResize();
   private readonly handleVisibilityChange = () => {
@@ -49,9 +50,21 @@ export class StageManager {
   };
   private readonly handleContextRestored = () => {
     this.isContextLost = false;
+    if (!this.isDisposed && this.scene && this.camera) {
+      this.director.dispose();
+      this.director.init({
+        scene: this.scene,
+        camera: this.camera,
+        tier: this.tier,
+      });
+    }
     this.canvas.dataset.webglState = 'active';
     this.measureAndResize();
   };
+
+  setRenderPaused(paused: boolean): void {
+    this.isRenderPaused = paused;
+  }
 
   constructor(options: StageManagerOptions) {
     this.canvas = options.canvas;
@@ -269,6 +282,7 @@ export class StageManager {
       this.director.onResize(nextWidth, nextHeight, nextDpr);
     }
 
+    stageBridge.setScrollY(window.scrollY);
     this.syncHeroSlot();
     this.syncCapabilitiesSlot();
     this.syncFounderSlot();
@@ -280,6 +294,7 @@ export class StageManager {
       this.isDisposed ||
       this.isContextLost ||
       this.isDocumentHidden ||
+      this.isRenderPaused ||
       !this.renderer ||
       !this.scene ||
       !this.camera
@@ -287,7 +302,6 @@ export class StageManager {
       return;
     }
 
-    stageBridge.setScrollY(window.scrollY);
     const deltaSec = Math.min(0.05, Math.max(0.001, deltaMs / 1000));
     const state = this.director.update(elapsedSec, deltaSec);
 
@@ -317,11 +331,11 @@ export class StageManager {
       orbitDollyZ = -(0.52 * Math.sin(s * Math.PI) + 0.18 * (1 - sCenter)) * founderCamWeight;
     }
 
-    // Subtle global camera drift + weighted Founder installation camera orbit
+    // Subtle global camera drift + weighted Founder installation camera orbit (aligned vertical lookAt keeps lower 3D apertures level)
     this.camera.position.x = state.pointerX * (0.08 + founderCamWeight * 0.09) + orbitCamX;
     this.camera.position.y = -state.pointerY * 0.06 - state.scrollProgress * 0.22;
     this.camera.position.z = 5.2 + orbitDollyZ;
-    this.camera.lookAt(orbitLookX, -state.scrollProgress * 0.12, 0);
+    this.camera.lookAt(orbitLookX, -state.scrollProgress * 0.22, 0);
 
     this.renderer.render(this.scene, this.camera);
   }

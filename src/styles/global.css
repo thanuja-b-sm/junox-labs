@@ -9,7 +9,7 @@
 
   --color-ink: #edf1f8;
   --color-ink-secondary: #a6b3c9;
-  --color-ink-muted: #76849d;
+  --color-ink-muted: #8594ad;
 
   --color-border-subtle: rgba(166, 179, 201, 0.12);
   --color-border-strong: rgba(166, 179, 201, 0.24);
@@ -34,7 +34,7 @@
   --text-label-sm: 0.8125rem;
 
   /* Spacing & Layout */
-  --spacing-section-y: clamp(4.5rem, 3rem + 5vw, 8.5rem);
+  --spacing-section-y: clamp(3.5rem, 2.4rem + 3.8vw, 6.25rem);
   --container-max: 78rem;
   --radius-card: 1rem;
   --radius-pill: 9999px;
