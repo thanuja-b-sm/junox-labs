@@ -1,0 +1,19 @@
+---
+interface Props {
+  label: string;
+  tone?: 'default' | 'accent';
+}
+
+const { label, tone = 'default' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex items-center rounded-full border px-3 py-1 text-xs font-mono tracking-wide',
+    tone === 'accent'
+      ? 'border-[var(--color-accent)]/40 bg-[var(--color-accent)]/10 text-[var(--color-accent-bright)]'
+      : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-ink-secondary)]',
+  ]}
+>
+  {label}
+</span>

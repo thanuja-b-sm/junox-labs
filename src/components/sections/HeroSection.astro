@@ -1,0 +1,56 @@
+---
+import DomainBadge from '@/components/ui/DomainBadge.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import { SITE_CONFIG } from '@/data/site';
+---
+
+<section id="hero" class="relative flex min-h-[calc(100dvh-4.5rem)] items-center">
+  <div class="section-shell grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+    <div class="space-y-6">
+      <SectionLabel index="01" label="Independent Technology Company" />
+
+      <h1
+        class="heading-balance font-[family-name:var(--font-display)] text-[length:var(--text-display-xl)] font-semibold tracking-tight text-[var(--color-ink)]"
+      >
+        Engineering software, intelligence, and applied systems from first principles.
+      </h1>
+
+      <p class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]">
+        {SITE_CONFIG.description}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <a
+          href="#work"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-2.5 text-sm font-semibold text-[#04070d] no-underline transition-colors hover:bg-[var(--color-accent-bright)]"
+        >
+          Explore Selected Work
+        </a>
+        <a
+          href="#contact"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-6 py-2.5 text-sm font-medium text-[var(--color-ink)] no-underline transition-colors hover:border-[var(--color-accent)]"
+        >
+          Open Command Contact
+        </a>
+      </div>
+    </div>
+
+    <aside
+      aria-label="Core technology disciplines"
+      class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/90 p-6 backdrop-blur-sm"
+    >
+      <p class="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+        Operating Domains
+      </p>
+      <ul class="flex flex-wrap gap-2 list-none m-0 p-0">
+        {
+          SITE_CONFIG.domains.map((domain) => (
+            <li>
+              <DomainBadge label={domain} />
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </div>
+</section>

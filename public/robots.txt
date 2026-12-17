@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://junoxlabs.com/sitemap-index.xml

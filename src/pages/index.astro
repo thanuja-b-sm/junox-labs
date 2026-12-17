@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import CapabilitiesSection from '@/components/sections/CapabilitiesSection.astro';
+import CompanyIntroSection from '@/components/sections/CompanyIntroSection.astro';
+import ContactSection from '@/components/sections/ContactSection.astro';
+import FounderSection from '@/components/sections/FounderSection.astro';
+import HeroSection from '@/components/sections/HeroSection.astro';
+import SelectedWorkSection from '@/components/sections/SelectedWorkSection.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const capabilities = (await getCollection('capabilities')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const projectsForSchema = projects.map((entry) => ({
+  title: entry.data.title,
+  slug: entry.data.slug,
+  tagline: entry.data.tagline,
+  domain: entry.data.domainLabel,
+  year: entry.data.year,
+  url: entry.data.links?.live,
+}));
+---
+
+<BaseLayout projectsForSchema={projectsForSchema}>
+  <HeroSection />
+  <CompanyIntroSection />
+  <SelectedWorkSection projects={projects} />
+  <CapabilitiesSection capabilities={capabilities} />
+  <FounderSection />
+  <ContactSection />
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+import '@/styles/global.css';
+import HeaderNav from '@/components/chrome/HeaderNav.astro';
+import FooterSection from '@/components/sections/FooterSection.astro';
+import { SITE_CONFIG } from '@/data/site';
+import {
+  buildFounderJsonLd,
+  buildOrganizationJsonLd,
+  buildProjectsItemListJsonLd,
+  buildWebsiteJsonLd,
+  type ProjectSchemaItem,
+} from '@/lib/seo/jsonld';
+
+interface Props {
+  title?: string;
+  description?: string;
+  projectsForSchema?: readonly ProjectSchemaItem[];
+}
+
+const {
+  title = `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+  description = SITE_CONFIG.description,
+  projectsForSchema = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
+const jsonLdGraph = [
+  buildOrganizationJsonLd(),
+  buildWebsiteJsonLd(),
+  buildFounderJsonLd(),
+  ...(projectsForSchema.length > 0 ? [buildProjectsItemListJsonLd(projectsForSchema)] : []),
+];
+---
+
+<!DOCTYPE html>
+<html lang={SITE_CONFIG.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#07090e" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={SITE_CONFIG.locale} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
+  </head>
+  <body class="relative">
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <div
+      aria-hidden="true"
+      class="lab-grid-backdrop pointer-events-none fixed inset-0 z-0 opacity-85"
+    ></div>
+
+    <div class="relative z-10 flex min-h-dvh flex-col">
+      <HeaderNav />
+      <main id="main-content" tabindex="-1" class="flex-1 outline-none">
+        <slot />
+      </main>
+      <FooterSection />
+    </div>
+  </body>
+</html>

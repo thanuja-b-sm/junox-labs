@@ -1,0 +1,14 @@
+---
+interface Props {
+  index: string;
+  label: string;
+}
+
+const { index, label } = Astro.props;
+---
+
+<div class="inline-flex items-center gap-3 text-xs font-mono uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
+  <span class="text-[var(--color-accent-bright)]">{index}</span>
+  <span aria-hidden="true" class="h-px w-6 bg-[var(--color-border-strong)]"></span>
+  <span>{label}</span>
+</div>

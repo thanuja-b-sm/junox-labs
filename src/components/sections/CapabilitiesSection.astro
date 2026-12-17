@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import DomainBadge from '@/components/ui/DomainBadge.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+
+interface Props {
+  capabilities: readonly CollectionEntry<'capabilities'>[];
+}
+
+const { capabilities } = Astro.props;
+---
+
+<section id="capabilities" class="border-t border-[var(--color-border-subtle)]">
+  <div class="section-shell space-y-12">
+    <div class="space-y-4">
+      <SectionLabel index="04" label="Technology & Capabilities" />
+      <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
+        Full-spectrum engineering across software, intelligence, and experimentation.
+      </h2>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      {
+        capabilities.map((entry, idx) => {
+          const { pillar, summary, domains, technologies } = entry.data;
+          return (
+            <article class="flex flex-col justify-between gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
+              <div class="space-y-4">
+                <span class="font-mono text-xs text-[var(--color-accent-bright)]">
+                  PILLAR 0{idx + 1}
+                </span>
+                <h3 class="text-xl font-semibold text-[var(--color-ink)]">{pillar}</h3>
+                <p class="text-sm text-[var(--color-ink-secondary)]">{summary}</p>
+
+                <ul class="space-y-2 pt-2 text-sm text-[var(--color-ink)] list-none m-0 p-0">
+                  {domains.map((domain) => (
+                    <li class="flex items-center gap-2">
+                      <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]"></span>
+                      <span>{domain}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <ul class="flex flex-wrap gap-2 border-t border-[var(--color-border-subtle)] pt-4 list-none m-0 p-0">
+                {technologies.map((tech) => (
+                  <li>
+                    <DomainBadge label={tech} />
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

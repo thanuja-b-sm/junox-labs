@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0A0E17"/>
+  <circle cx="400" cy="250" r="165" stroke="#38BDF8" stroke-opacity="0.22" stroke-dasharray="6 6"/>
+  <circle cx="400" cy="250" r="112" stroke="#5294FF" stroke-opacity="0.4"/>
+  <circle cx="400" cy="250" r="56" fill="#131C2E" stroke="#7CB0FF" stroke-width="1.5"/>
+  <circle cx="235" cy="250" r="18" fill="#141C2B" stroke="#38BDF8"/>
+  <circle cx="565" cy="250" r="18" fill="#141C2B" stroke="#38BDF8"/>
+  <circle cx="400" cy="85" r="18" fill="#141C2B" stroke="#5294FF"/>
+  <circle cx="400" cy="415" r="18" fill="#141C2B" stroke="#5294FF"/>
+  <path d="M253 250H344M456 250H547M400 103V194M400 306V397" stroke="#5294FF" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="56" y="64" fill="#A6B3C9" font-family="monospace" font-size="13">AI / ML INFERENCE TOPOLOGY // PLACEHOLDER</text>
+</svg>

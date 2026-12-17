@@ -1,0 +1,91 @@
+---
+import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)]/50">
+  <div class="mx-auto max-w-[var(--container-max)] px-5 py-14 sm:px-8">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="space-y-3 lg:col-span-5">
+        <p class="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]">
+          {SITE_CONFIG.name}
+        </p>
+        <p class="prose-pretty text-sm text-[var(--color-ink-secondary)]">
+          {SITE_CONFIG.tagline}. Founded by {SITE_CONFIG.founderName}.
+        </p>
+      </div>
+
+      <div class="lg:col-span-3">
+        <p class="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+          Navigation
+        </p>
+        <ul class="space-y-2 list-none m-0 p-0">
+          {
+            NAV_LINKS.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="text-sm text-[var(--color-ink-secondary)] no-underline transition-colors hover:text-[var(--color-ink)]"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="space-y-3 lg:col-span-4">
+        <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+          Newsletter Dispatch
+        </p>
+        <p class="text-sm text-[var(--color-ink-secondary)]">
+          Occasional notes on software releases, research prototypes, and engineering essays.
+        </p>
+        <form
+          aria-label="Newsletter subscription"
+          class="flex flex-col gap-2 sm:flex-row"
+        >
+          <label for="newsletter-email" class="visually-hidden">Email address</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="you@company.com"
+            required
+            class="min-h-11 flex-1 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-canvas)] px-3.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
+          />
+          <button
+            type="submit"
+            class="min-h-11 rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border-strong)] px-4 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
+          >
+            Subscribe
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col justify-between gap-4 border-t border-[var(--color-border-subtle)] pt-6 text-xs text-[var(--color-ink-muted)] sm:flex-row sm:items-center">
+      <p>&copy; {currentYear} {SITE_CONFIG.legalName}. All rights reserved.</p>
+      <ul class="flex flex-wrap gap-5 list-none m-0 p-0">
+        {
+          SITE_CONFIG.socials.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--color-ink-secondary)] no-underline hover:text-[var(--color-ink)]"
+              >
+                {social.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

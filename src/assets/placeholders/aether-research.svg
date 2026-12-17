@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#090C13"/>
+  <polygon points="400,72 620,198 620,338 400,432 180,338 180,198" fill="#101624" stroke="#5294FF" stroke-opacity="0.45" stroke-width="1.5"/>
+  <polygon points="400,126 554,214 554,312 400,378 246,312 246,214" fill="#151D2F" stroke="#38BDF8" stroke-opacity="0.5"/>
+  <line x1="400" y1="72" x2="400" y2="432" stroke="#26324A"/>
+  <line x1="180" y1="198" x2="620" y2="338" stroke="#26324A"/>
+  <line x1="620" y1="198" x2="180" y2="338" stroke="#26324A"/>
+  <text x="56" y="64" fill="#A6B3C9" font-family="monospace" font-size="13">EXPERIMENTAL R&amp;D PROTOTYPE // PLACEHOLDER</text>
+</svg>

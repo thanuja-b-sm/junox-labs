@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0A0D15"/>
+  <rect x="64" y="72" width="672" height="356" rx="14" fill="#111724" stroke="#273248"/>
+  <path d="M64 118H736" stroke="#273248"/>
+  <circle cx="94" cy="95" r="5" fill="#475569"/>
+  <circle cx="114" cy="95" r="5" fill="#475569"/>
+  <circle cx="134" cy="95" r="5" fill="#475569"/>
+  <rect x="96" y="150" width="290" height="240" rx="10" fill="#161E2F" stroke="#38BDF8" stroke-opacity="0.4"/>
+  <rect x="414" y="150" width="290" height="110" rx="10" fill="#151C2B" stroke="#2A364F"/>
+  <rect x="414" y="280" width="290" height="110" rx="10" fill="#151C2B" stroke="#2A364F"/>
+  <text x="160" y="99" fill="#A6B3C9" font-family="monospace" font-size="12">WEB APPLICATION ARCHITECTURE // PLACEHOLDER</text>
+</svg>

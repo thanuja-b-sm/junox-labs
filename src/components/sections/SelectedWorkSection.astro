@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DomainBadge from '@/components/ui/DomainBadge.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+
+interface Props {
+  projects: readonly CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section id="work" class="border-t border-[var(--color-border-subtle)]">
+  <div class="section-shell space-y-12">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div class="space-y-4">
+        <SectionLabel index="03" label="Selected Work & Product Gallery" />
+        <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
+          Multi-domain products and technical systems.
+        </h2>
+      </div>
+      <p class="prose-pretty text-sm text-[var(--color-ink-secondary)] md:max-w-md">
+        Representative products and research prototypes across desktop, web, AI/ML, and data analytics. Interactive gallery filtering and inspection mount here in Phase 3.
+      </p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        projects.map((entry) => {
+          const { title, tagline, domainLabel, status, year, stack, visual, visualAlt, summary } =
+            entry.data;
+          return (
+            <article class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)]">
+              <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]">
+                <Image
+                  src={visual}
+                  alt={visualAlt}
+                  width={800}
+                  height={500}
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+
+              <div class="flex flex-1 flex-col gap-4 p-6">
+                <div class="flex items-center justify-between gap-2">
+                  <DomainBadge label={domainLabel} tone="accent" />
+                  <span class="font-mono text-xs uppercase text-[var(--color-ink-muted)]">
+                    {status} · {year}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 class="text-xl font-semibold text-[var(--color-ink)]">{title}</h3>
+                  <p class="mt-2 text-sm text-[var(--color-ink-secondary)]">{tagline}</p>
+                </div>
+
+                <p class="text-sm text-[var(--color-ink-muted)]">{summary}</p>
+
+                <ul class="mt-auto flex flex-wrap gap-1.5 pt-2 list-none m-0 p-0">
+                  {stack.map((tech) => (
+                    <li class="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-2 py-0.5 font-mono text-xs text-[var(--color-ink-secondary)]">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
