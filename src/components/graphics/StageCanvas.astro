@@ -1,0 +1,19 @@
+---
+/**
+ * Persistent fullscreen WebGL canvas host mounted once in BaseLayout.astro.
+ * Sits behind editorial DOM content (z-[1] above the CSS .lab-grid-backdrop)
+ * and never intercepts pointer events or introduces scrollbars.
+ */
+---
+
+<div
+  aria-hidden="true"
+  data-stage-host
+  class="pointer-events-none fixed inset-0 z-[1] overflow-hidden"
+>
+  <canvas
+    data-stage-canvas
+    aria-hidden="true"
+    class="block h-full w-full pointer-events-none"
+  ></canvas>
+</div>

@@ -1,6 +1,9 @@
 import Lenis from 'lenis';
+import { stageBridge } from '@/lib/graphics/stage-bridge';
+import type { StageManager } from '@/lib/graphics/stage-manager';
 import {
   gsap,
+  isCoarsePointer,
   MOTION_MEDIA_QUERIES,
   prefersReducedMotion,
   registerGsapPlugins,
@@ -9,28 +12,42 @@ import {
 import { initSectionHooks, type SectionHooksHandle } from './section-hooks';
 
 interface ScrollEngineState {
+  epoch: number;
   lenis: Lenis | null;
   sectionHooks: SectionHooksHandle | null;
-  tickerCallback: ((time: number) => void) | null;
+  stageManager: StageManager | null;
+  globalScrollTrigger: ScrollTrigger | null;
+  tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
   onDocumentClick: ((event: MouseEvent) => void) | null;
+  onPointerMove: ((event: PointerEvent) => void) | null;
+  onPointerLeave: (() => void) | null;
+  graphicsScheduleHandle: number | null;
+  graphicsScheduledViaIdle: boolean;
   refreshTimer: number | null;
 }
 
 const STICKY_HEADER_OFFSET = -72;
 
 const state: ScrollEngineState = {
+  epoch: 0,
   lenis: null,
   sectionHooks: null,
+  stageManager: null,
+  globalScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
   onDocumentClick: null,
+  onPointerMove: null,
+  onPointerLeave: null,
+  graphicsScheduleHandle: null,
+  graphicsScheduledViaIdle: false,
   refreshTimer: null,
 };
 
-function setupLenis(): Lenis | null {
+function setupMotionClock(): Lenis | null {
   if (prefersReducedMotion()) {
     return null;
   }
@@ -45,8 +62,11 @@ function setupLenis(): Lenis | null {
 
   lenis.on('scroll', ScrollTrigger.update);
 
-  const onTick = (time: number) => {
-    lenis.raf(time * 1000);
+  // Single unified rAF clock shared across Lenis, StageBridge damping, and Three.js
+  const onTick = (timeSec: number, deltaMs: number) => {
+    lenis.raf(timeSec * 1000);
+    stageBridge.tickDamping(deltaMs);
+    state.stageManager?.render(timeSec, deltaMs);
   };
 
   gsap.ticker.add(onTick);
@@ -54,6 +74,74 @@ function setupLenis(): Lenis | null {
 
   state.tickerCallback = onTick;
   return lenis;
+}
+
+function cancelScheduledGraphicsInit(): void {
+  if (state.graphicsScheduleHandle === null) return;
+  if (state.graphicsScheduledViaIdle && typeof window.cancelIdleCallback === 'function') {
+    window.cancelIdleCallback(state.graphicsScheduleHandle);
+  } else {
+    window.clearTimeout(state.graphicsScheduleHandle);
+  }
+  state.graphicsScheduleHandle = null;
+  state.graphicsScheduledViaIdle = false;
+}
+
+async function mountGraphicsStage(epoch: number): Promise<void> {
+  if (epoch !== state.epoch || prefersReducedMotion()) return;
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  if (!canvas) return;
+
+  try {
+    const { StageManager: StageManagerCtor } = await import('@/lib/graphics/stage-manager');
+    if (epoch !== state.epoch || prefersReducedMotion()) return;
+
+    const manager = new StageManagerCtor({ canvas });
+    const initialized = manager.init();
+    if (epoch !== state.epoch) {
+      manager.dispose();
+      return;
+    }
+
+    if (initialized) {
+      state.stageManager = manager;
+    }
+  } catch {
+    canvas.dataset.webglState = 'fallback';
+    canvas.style.display = 'none';
+  }
+}
+
+function scheduleGraphicsStage(epoch: number): void {
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  if (!canvas) return;
+
+  if (prefersReducedMotion()) {
+    canvas.dataset.webglTier = '0';
+    canvas.dataset.webglState = 'reduced-motion';
+    canvas.style.display = 'none';
+    return;
+  }
+
+  canvas.style.removeProperty('display');
+
+  if (typeof window.requestIdleCallback === 'function') {
+    state.graphicsScheduledViaIdle = true;
+    state.graphicsScheduleHandle = window.requestIdleCallback(
+      () => {
+        state.graphicsScheduleHandle = null;
+        void mountGraphicsStage(epoch);
+      },
+      { timeout: 600 }
+    );
+  } else {
+    state.graphicsScheduledViaIdle = false;
+    state.graphicsScheduleHandle = window.setTimeout(() => {
+      state.graphicsScheduleHandle = null;
+      void mountGraphicsStage(epoch);
+    }, 80);
+  }
 }
 
 export function scrollToTarget(target: string | HTMLElement, offset = STICKY_HEADER_OFFSET): void {
@@ -96,9 +184,22 @@ export function refreshScrollTriggers(delayMs = 120): void {
 }
 
 export function destroyScrollEngine(): void {
+  state.epoch += 1;
+  cancelScheduledGraphicsInit();
+
   if (state.refreshTimer !== null) {
     window.clearTimeout(state.refreshTimer);
     state.refreshTimer = null;
+  }
+
+  if (state.onPointerMove) {
+    window.removeEventListener('pointermove', state.onPointerMove);
+    state.onPointerMove = null;
+  }
+
+  if (state.onPointerLeave) {
+    document.documentElement.removeEventListener('mouseleave', state.onPointerLeave);
+    state.onPointerLeave = null;
   }
 
   if (state.onDocumentClick) {
@@ -112,10 +213,22 @@ export function destroyScrollEngine(): void {
     state.onReducedMotionChange = null;
   }
 
+  if (state.globalScrollTrigger) {
+    state.globalScrollTrigger.kill();
+    state.globalScrollTrigger = null;
+  }
+
   if (state.sectionHooks) {
     state.sectionHooks.revert();
     state.sectionHooks = null;
   }
+
+  if (state.stageManager) {
+    state.stageManager.dispose();
+    state.stageManager = null;
+  }
+
+  stageBridge.reset();
 
   if (state.tickerCallback) {
     gsap.ticker.remove(state.tickerCallback);
@@ -135,10 +248,40 @@ export function initScrollEngine(): () => void {
 
   // Ensure idempotent setup without duplicate listeners or timelines
   destroyScrollEngine();
+  const currentEpoch = state.epoch;
   registerGsapPlugins();
 
-  state.lenis = setupLenis();
+  state.lenis = setupMotionClock();
   state.sectionHooks = initSectionHooks();
+
+  if (!prefersReducedMotion()) {
+    state.globalScrollTrigger = ScrollTrigger.create({
+      trigger: document.documentElement,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (self) => {
+        stageBridge.setScroll(self.progress, self.getVelocity() / 1000);
+      },
+    });
+
+    if (!isCoarsePointer()) {
+      const onPointerMove = (event: PointerEvent) => {
+        const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+        const ny = -((event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+        stageBridge.setPointer(nx, ny, true);
+      };
+      const onPointerLeave = () => {
+        stageBridge.clearPointer();
+      };
+
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.documentElement.addEventListener('mouseleave', onPointerLeave);
+      state.onPointerMove = onPointerMove;
+      state.onPointerLeave = onPointerLeave;
+    }
+  }
+
+  scheduleGraphicsStage(currentEpoch);
 
   const onDocumentClick = (event: MouseEvent) => {
     const target = event.target as HTMLElement | null;

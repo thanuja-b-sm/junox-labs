@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 import 'lenis/dist/lenis.css';
 import HeaderNav from '@/components/chrome/HeaderNav.astro';
+import StageCanvas from '@/components/graphics/StageCanvas.astro';
 import FooterSection from '@/components/sections/FooterSection.astro';
 import { SITE_CONFIG } from '@/data/site';
 import {
@@ -67,6 +68,8 @@ const jsonLdGraph = [
       aria-hidden="true"
       class="lab-grid-backdrop pointer-events-none fixed inset-0 z-0 opacity-85"
     ></div>
+
+    <StageCanvas />
 
     <div class="relative z-10 flex min-h-dvh flex-col">
       <HeaderNav />

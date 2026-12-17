@@ -1,0 +1,48 @@
+import type { PerspectiveCamera, Scene } from 'three';
+
+export type GpuTierLevel = 0 | 1 | 2 | 3;
+
+export interface GpuTierAssessment {
+  tier: GpuTierLevel;
+  webgl2Available: boolean;
+  reducedMotion: boolean;
+  saveData: boolean;
+  isCoarsePointer: boolean;
+  hardwareConcurrency: number;
+  maxTextureSize: number;
+  maxDpr: number;
+  antialias: boolean;
+  bevelSegments: number;
+  fieldCols: number;
+  fieldRows: number;
+  reason: string;
+}
+
+export type ActiveVisualScene = 'jx' | 'ambient';
+
+export interface ReadonlyStageState {
+  readonly scrollProgress: number;
+  readonly scrollVelocity: number;
+  readonly dampedScrollVelocity: number;
+  readonly pointerX: number;
+  readonly pointerY: number;
+  readonly pointerActive: boolean;
+  readonly activeScene: ActiveVisualScene;
+  readonly jxWeight: number;
+  readonly fieldWeight: number;
+  readonly ambientIntensity: number;
+}
+
+export interface StageContext {
+  scene: Scene;
+  camera: PerspectiveCamera;
+  tier: GpuTierAssessment;
+}
+
+export interface StageModule {
+  readonly id: string;
+  init(context: StageContext): void;
+  onResize(width: number, height: number, dpr: number): void;
+  update(state: ReadonlyStageState, elapsedSec: number, deltaSec: number): void;
+  dispose(): void;
+}
