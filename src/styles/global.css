@@ -279,3 +279,58 @@ html[data-webgl-active="true"] .cap-fallback-svg {
     display: block;
   }
 }
+
+/* Founder Living Aperture borderless portrait fallback & reduced-motion layout */
+.founder-portrait-fallback {
+  -webkit-mask-image: radial-gradient(ellipse 68% 74% at 50% 48%, #000 36%, transparent 86%);
+  mask-image: radial-gradient(ellipse 68% 74% at 50% 48%, #000 36%, transparent 86%);
+  transition: opacity 0.45s ease;
+}
+
+html[data-webgl-active="true"][data-founder-webgl-ready="true"] .founder-fallback-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+/* Before JS hydrates or on reduced motion, show Moment 01 cleanly and hide unmounted overlapping moments unless reduced-motion overrides */
+.founder-moment:not([data-founder-moment="0"]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .founder-track {
+    height: auto !important;
+  }
+
+  .founder-stage-window {
+    position: relative !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding-bottom: 4rem;
+  }
+
+  .founder-fallback-wrap {
+    position: relative !important;
+    opacity: 1 !important;
+    padding-top: 2rem;
+  }
+
+  .founder-moments-layer {
+    height: auto !important;
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 2rem;
+  }
+
+  .founder-moment {
+    position: static !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .founder-portrait-fallback {
+    transition: none;
+  }
+}

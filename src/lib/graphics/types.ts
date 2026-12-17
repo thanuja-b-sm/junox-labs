@@ -57,6 +57,19 @@ export interface ReadonlyStageState {
   readonly capabilitiesSlotWidth: number;
   readonly capabilitiesSlotHeight: number;
   readonly capabilitiesSlotViewportHeight: number;
+  readonly founderProgress: number;
+  readonly founderStoryProgress: number;
+  readonly founderFocus: number;
+  readonly founderChapter: number;
+  readonly founderSlotActive: boolean;
+  readonly founderSlotCenterX: number;
+  readonly founderSlotRestDocTop: number;
+  readonly founderSlotMaxDocTop: number;
+  readonly founderSlotStickyTop: number;
+  readonly founderSlotWidth: number;
+  readonly founderSlotHeight: number;
+  readonly founderSlotHeightPx: number;
+  readonly founderSlotViewportHeight: number;
 }
 
 export interface StageContext {

@@ -1,5 +1,6 @@
 import { AmbientScene } from './scenes/ambient-scene';
 import { CapabilitiesTopologyScene } from './scenes/capabilities-topology';
+import { FounderScene } from './scenes/founder-scene';
 import { JxScene } from './scenes/jx-scene';
 import { SpatialFieldScene } from './scenes/spatial-field';
 import { stageBridge } from './stage-bridge';
@@ -26,7 +27,8 @@ export class SceneDirector {
         new AmbientScene(),
         new SpatialFieldScene(),
         new JxScene(),
-        new CapabilitiesTopologyScene()
+        new CapabilitiesTopologyScene(),
+        new FounderScene()
       );
     }
   }
@@ -58,8 +60,10 @@ export class SceneDirector {
     const workFocus = stageBridge.state.workFocus;
     const capabilitiesProgress = stageBridge.state.capabilitiesProgress;
     const capabilitiesFocus = stageBridge.state.capabilitiesFocus;
+    const founderProgress = stageBridge.state.founderProgress;
+    const founderFocus = stageBridge.state.founderFocus;
 
-    // Transition smoothly out of Hero 3D JX into Spatial Field + Ambient across Company Story, Selected Work & Capabilities
+    // Transition smoothly out of Hero 3D JX into Spatial Field + Ambient across Company, Work, Capabilities & Founder
     const transitionOut = smoothstep(0.14, 0.88, heroProgress);
     const companyFocus =
       smoothstep(0.0, 0.35, companyProgress) * (1 - smoothstep(0.75, 1.0, companyProgress) * 0.25);
@@ -68,15 +72,21 @@ export class SceneDirector {
     const capabilitiesBand =
       smoothstep(0.04, 0.3, capabilitiesProgress) *
       (1 - smoothstep(0.78, 1.0, capabilitiesProgress) * 0.35);
+    const founderBand =
+      smoothstep(0.04, 0.26, founderProgress) *
+      (1 - smoothstep(0.8, 1.0, founderProgress) * 0.35);
 
     const jxWeight = 1 - transitionOut;
-    const fieldWeight =
+    const fieldWeight = Math.max(
+      0.04,
       0.14 +
-      transitionOut * 0.62 +
-      companyFocus * 0.14 +
-      workBand * 0.12 +
-      capabilitiesBand * 0.18 +
-      capabilitiesFocus * 0.08;
+        transitionOut * 0.62 +
+        companyFocus * 0.14 +
+        workBand * 0.12 +
+        capabilitiesBand * 0.18 +
+        capabilitiesFocus * 0.08 -
+        founderBand * 0.62
+    );
     const ambientIntensity =
       0.92 +
       transitionOut * 0.12 +
@@ -84,7 +94,9 @@ export class SceneDirector {
       workBand * 0.05 +
       workFocus * 0.06 +
       capabilitiesBand * 0.06 +
-      capabilitiesFocus * 0.04;
+      capabilitiesFocus * 0.04 +
+      founderBand * 0.04 +
+      founderFocus * 0.04;
 
     stageBridge.setSceneWeights(jxWeight, fieldWeight, ambientIntensity);
     const state = stageBridge.state;

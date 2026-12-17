@@ -44,6 +44,39 @@ function updateActiveNavLink(activeId: string): void {
   });
 }
 
+function registerFounderMomentTimeline(section: HTMLElement): void {
+  const track = section.querySelector<HTMLElement>('[data-founder-track]');
+  const moments = section.querySelectorAll<HTMLElement>('[data-founder-moment]');
+  if (!track || moments.length < 4) return;
+
+  // Ensure initial state keeps Moment 01 visible while Moments 02-04 await scroll
+  gsap.set(moments[0], { opacity: 1, y: 0, pointerEvents: 'auto' });
+  for (let i = 1; i < moments.length; i++) {
+    gsap.set(moments[i], { opacity: 0, y: 18, pointerEvents: 'none' });
+  }
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: track,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.35,
+    },
+  });
+
+  // 0.00 -> 0.25 hold Moment 01; 0.25 -> 0.33 crossfade Moment 01 out -> Moment 02 in
+  tl.to(moments[0], { opacity: 0, y: -14, pointerEvents: 'none', duration: 0.09 }, 0.22)
+    .to(moments[1], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.1 }, 0.27)
+    // Hold Moment 02 until ~0.52, crossfade -> Moment 03
+    .to(moments[1], { opacity: 0, y: -14, pointerEvents: 'none', duration: 0.09 }, 0.52)
+    .to(moments[2], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.1 }, 0.57)
+    // Hold Moment 03 until ~0.78, crossfade -> Moment 04
+    .to(moments[2], { opacity: 0, y: -14, pointerEvents: 'none', duration: 0.09 }, 0.78)
+    .to(moments[3], { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.12 }, 0.83)
+    // Pad total timeline duration explicitly to 1.00
+    .to({}, { duration: 0.05 }, 0.95);
+}
+
 function setActiveCompanyDiscipline(activeIdx: number): void {
   const nodes = document.querySelectorAll<HTMLElement>('[data-loop-node]');
   nodes.forEach((node) => {
@@ -211,6 +244,22 @@ export function initSectionHooks(): SectionHooksHandle {
         });
       }
 
+      if (section.dataset.section === 'founder') {
+        registerFounderMomentTimeline(section);
+
+        const slot = section.querySelector<HTMLElement>('[data-founder-stage-slot]');
+        if (slot) {
+          const onEnterFocus = () => stageBridge.setFounderFocus(true);
+          const onLeaveFocus = () => stageBridge.setFounderFocus(false);
+          slot.addEventListener('mouseenter', onEnterFocus, { passive: true });
+          slot.addEventListener('mouseleave', onLeaveFocus, { passive: true });
+          cleanups.push(() => {
+            slot.removeEventListener('mouseenter', onEnterFocus);
+            slot.removeEventListener('mouseleave', onLeaveFocus);
+          });
+        }
+      }
+
       const staggerGroup = section.querySelector<HTMLElement>('[data-animate-group]');
       const staggerItems = section.querySelectorAll<HTMLElement>('[data-animate="stagger"]');
       if (staggerGroup && staggerItems.length > 0) {
@@ -243,6 +292,11 @@ export function initSectionHooks(): SectionHooksHandle {
       });
     }
 
+    const founderSection = document.querySelector<HTMLElement>('[data-section="founder"]');
+    if (founderSection) {
+      registerFounderMomentTimeline(founderSection);
+    }
+
     const sections = gsap.utils.toArray<HTMLElement>('[data-section]');
     sections.forEach((section) => {
       if (section.dataset.section === 'hero') return;
@@ -260,10 +314,11 @@ export function initSectionHooks(): SectionHooksHandle {
 
   // Reduced motion: ensure no hidden or transformed remnants remain
   mm.add(MOTION_MEDIA_QUERIES.reducedMotion, () => {
-    const animated = document.querySelectorAll<HTMLElement>('[data-animate]');
+    const animated = document.querySelectorAll<HTMLElement>('[data-animate], [data-founder-moment]');
     animated.forEach((el) => {
       el.style.removeProperty('opacity');
       el.style.removeProperty('transform');
+      el.style.removeProperty('pointer-events');
     });
   });
 

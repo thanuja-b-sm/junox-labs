@@ -1,40 +1,121 @@
 ---
-import DomainBadge from '@/components/ui/DomainBadge.astro';
+import { Image } from 'astro:assets';
+import founderPortrait from '@/assets/h1.png';
 import SectionLabel from '@/components/ui/SectionLabel.astro';
 import { FOUNDER_PROFILE } from '@/data/founder';
 ---
 
-<section id="founder" data-section="founder" class="border-t border-[var(--color-border-subtle)]">
-  <div class="section-shell grid gap-10 lg:grid-cols-12 lg:items-center">
-    <div data-animate="reveal" class="space-y-4 lg:col-span-5">
-      <SectionLabel index="05" label="Founder" />
-      <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
-        {FOUNDER_PROFILE.name}
-      </h2>
-      <p class="font-mono text-sm text-[var(--color-accent-bright)]">
-        {FOUNDER_PROFILE.role} · {FOUNDER_PROFILE.company}
-      </p>
-    </div>
+<section
+  id="founder"
+  data-section="founder"
+  class="founder-section relative overflow-x-clip"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none mx-auto h-px w-full max-w-[var(--container-max)] bg-gradient-to-r from-transparent via-[var(--color-border-subtle)] to-transparent"
+  />
 
-    <div data-animate="reveal" class="space-y-5 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 sm:p-8 lg:col-span-7">
-      <p class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink)]">
-        {FOUNDER_PROFILE.summary}
-      </p>
-      {
-        FOUNDER_PROFILE.philosophy.map((paragraph) => (
-          <p class="prose-pretty text-sm text-[var(--color-ink-secondary)]">{paragraph}</p>
-        ))
-      }
+  <!-- Continuous Full-Viewport Scroll Installation Track -->
+  <div
+    data-founder-track
+    data-founder-slot-track
+    class="founder-track relative h-[240vh] md:h-[270vh]"
+  >
+    <div
+      data-founder-stage-slot
+      class="founder-stage-window sticky top-0 h-dvh w-full overflow-hidden"
+    >
+      <!-- Borderless Progressive Portrait Fallback (Fades out smoothly once WebGL renders) -->
+      <div class="founder-fallback-wrap pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+        <div class="relative aspect-[5/6] h-[72dvh] max-h-[680px] w-auto overflow-hidden">
+          <Image
+            src={founderPortrait}
+            alt={FOUNDER_PROFILE.portraitAlt}
+            width={960}
+            height={960}
+            loading="lazy"
+            decoding="async"
+            data-founder-portrait-img
+            class="founder-portrait-fallback h-full w-full object-cover object-[50%_20%]"
+          />
+        </div>
+      </div>
 
-      <ul class="flex flex-wrap gap-2 pt-2 list-none m-0 p-0">
-        {
-          FOUNDER_PROFILE.focusAreas.map((area) => (
-            <li>
-              <DomainBadge label={area} />
-            </li>
-          ))
-        }
-      </ul>
+      <!-- Subtle Dark Edge Scrim for Editorial Type Contrast -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#07090e]/90 via-transparent to-[#07090e]/65"
+      />
+
+      <!-- Accessible Screen-Reader Context & Spatial Landmark Container -->
+      <div class="relative z-20 mx-auto h-full w-full max-w-[var(--container-max)] px-5 sm:px-8">
+        <!-- Top Anchored Section Index -->
+        <div class="pt-20 md:pt-24">
+          <SectionLabel index="05" label="Founder — The Living Aperture" />
+        </div>
+
+        <!-- Four Scroll-Driven Floating Typographic Moments -->
+        <div class="founder-moments-layer pointer-events-none relative h-[calc(100%-6.5rem)] w-full">
+          {
+            FOUNDER_PROFILE.moments.map((moment, idx) => (
+              <article
+                data-founder-moment={idx}
+                class={`founder-moment pointer-events-auto absolute inset-x-0 bottom-10 space-y-3 md:inset-x-auto ${moment.alignClass}`}
+              >
+                <div
+                  class={`flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--color-accent-bright)] ${
+                    idx === 1
+                      ? 'md:justify-end'
+                      : idx === 3
+                        ? 'md:justify-center'
+                        : ''
+                  }`}
+                >
+                  <span>{moment.index}</span>
+                  <span aria-hidden="true" class="text-[var(--color-ink-muted)]">/</span>
+                  <span class="text-[var(--color-ink-muted)]">{moment.label}</span>
+                </div>
+
+                {idx === 0 ? (
+                  <h2 class="font-display text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.04] font-semibold tracking-tight text-white">
+                    {moment.headline}
+                  </h2>
+                ) : (
+                  <h3 class="font-display text-[clamp(1.7rem,3.4vw,2.9rem)] leading-[1.08] font-semibold tracking-tight text-white">
+                    {moment.headline}
+                  </h3>
+                )}
+
+                <p class="text-sm leading-relaxed text-[var(--color-ink-secondary)] sm:text-base">
+                  {moment.copy}
+                </p>
+
+                {idx === FOUNDER_PROFILE.moments.length - 1 && (
+                  <div class="pt-2">
+                    <a
+                      href="#contact"
+                      class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#080c15]/80 px-5 font-mono text-xs uppercase tracking-[0.1em] text-white backdrop-blur-md transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[#0d1424]"
+                    >
+                      <span>Start a Conversation</span>
+                      <span aria-hidden="true">↓</span>
+                    </a>
+                  </div>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
+
+  <noscript>
+    <style>
+      .founder-track { height: auto !important; }
+      .founder-stage-window { position: relative !important; height: auto !important; overflow: visible !important; padding-bottom: 4rem; }
+      .founder-fallback-wrap { position: relative !important; opacity: 1 !important; padding-top: 2rem; }
+      .founder-moments-layer { height: auto !important; display: grid; gap: 2.5rem; padding-top: 2rem; }
+      .founder-moment { position: static !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    </style>
+  </noscript>
 </section>

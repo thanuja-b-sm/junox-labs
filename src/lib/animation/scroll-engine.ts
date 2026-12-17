@@ -21,6 +21,8 @@ interface ScrollEngineState {
   companyScrollTrigger: ScrollTrigger | null;
   workScrollTrigger: ScrollTrigger | null;
   capabilitiesScrollTrigger: ScrollTrigger | null;
+  founderScrollTrigger: ScrollTrigger | null;
+  founderStoryScrollTrigger: ScrollTrigger | null;
   tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
@@ -44,6 +46,8 @@ const state: ScrollEngineState = {
   companyScrollTrigger: null,
   workScrollTrigger: null,
   capabilitiesScrollTrigger: null,
+  founderScrollTrigger: null,
+  founderStoryScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
@@ -200,6 +204,7 @@ export function syncStageSlots(): void {
   if (typeof window === 'undefined') return;
   state.stageManager?.syncHeroSlot();
   state.stageManager?.syncCapabilitiesSlot();
+  state.stageManager?.syncFounderSlot();
 }
 
 export function destroyScrollEngine(): void {
@@ -255,6 +260,16 @@ export function destroyScrollEngine(): void {
   if (state.capabilitiesScrollTrigger) {
     state.capabilitiesScrollTrigger.kill();
     state.capabilitiesScrollTrigger = null;
+  }
+
+  if (state.founderScrollTrigger) {
+    state.founderScrollTrigger.kill();
+    state.founderScrollTrigger = null;
+  }
+
+  if (state.founderStoryScrollTrigger) {
+    state.founderStoryScrollTrigger.kill();
+    state.founderStoryScrollTrigger = null;
   }
 
   if (state.sectionHooks) {
@@ -351,6 +366,30 @@ export function initScrollEngine(): () => void {
       });
     }
 
+    const founderEl = document.querySelector<HTMLElement>('[data-section="founder"]');
+    if (founderEl) {
+      state.founderScrollTrigger = ScrollTrigger.create({
+        trigger: founderEl,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          stageBridge.setFounderProgress(self.progress);
+        },
+      });
+
+      const founderTrack = founderEl.querySelector<HTMLElement>('[data-founder-track]');
+      if (founderTrack) {
+        state.founderStoryScrollTrigger = ScrollTrigger.create({
+          trigger: founderTrack,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (self) => {
+            stageBridge.setFounderStoryProgress(self.progress);
+          },
+        });
+      }
+    }
+
     if (!isCoarsePointer()) {
       const onPointerMove = (event: PointerEvent) => {
         const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
@@ -403,6 +442,7 @@ export function initScrollEngine(): () => void {
         ScrollTrigger.refresh();
         state.stageManager?.syncHeroSlot();
         state.stageManager?.syncCapabilitiesSlot();
+        state.stageManager?.syncFounderSlot();
       }
     });
   }

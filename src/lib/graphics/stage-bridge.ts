@@ -41,6 +41,12 @@ class StageBridgeImpl {
   private _capabilityAccentR = DEFAULT_WORK_ACCENT[0];
   private _capabilityAccentG = DEFAULT_WORK_ACCENT[1];
   private _capabilityAccentB = DEFAULT_WORK_ACCENT[2];
+  private _founderProgress = 0;
+  private _founderStoryProgress = 0;
+  private _targetFounderFocus = 0;
+  private _founderFocus = 0;
+  private _targetFounderChapter = 0;
+  private _founderChapter = 0;
   private _targetDisciplineBias = 0.35;
   private _disciplineBias = 0.35;
   private _scrollVelocity = 0;
@@ -70,6 +76,16 @@ class StageBridgeImpl {
   private _capSlotHeight = 0.28;
   private _capSlotViewportHeight = 900;
 
+  private _founderSlotActive = false;
+  private _founderSlotCenterX = 0.3;
+  private _founderSlotRestDocTop = 0;
+  private _founderSlotMaxDocTop = 0;
+  private _founderSlotStickyTop = -1;
+  private _founderSlotWidth = 0.35;
+  private _founderSlotHeight = 0.55;
+  private _founderSlotHeightPx = 480;
+  private _founderSlotViewportHeight = 900;
+
   private readonly sceneListeners = new Set<SceneChangeListener>();
 
   // Pre-allocated snapshot view updated in-place to prevent per-frame GC allocations
@@ -88,6 +104,10 @@ class StageBridgeImpl {
     capabilityAccentR: number;
     capabilityAccentG: number;
     capabilityAccentB: number;
+    founderProgress: number;
+    founderStoryProgress: number;
+    founderFocus: number;
+    founderChapter: number;
     disciplineBias: number;
     scrollVelocity: number;
     dampedScrollVelocity: number;
@@ -110,6 +130,15 @@ class StageBridgeImpl {
     capabilitiesSlotWidth: number;
     capabilitiesSlotHeight: number;
     capabilitiesSlotViewportHeight: number;
+    founderSlotActive: boolean;
+    founderSlotCenterX: number;
+    founderSlotRestDocTop: number;
+    founderSlotMaxDocTop: number;
+    founderSlotStickyTop: number;
+    founderSlotWidth: number;
+    founderSlotHeight: number;
+    founderSlotHeightPx: number;
+    founderSlotViewportHeight: number;
   } = {
     scrollProgress: 0,
     heroProgress: 0,
@@ -125,6 +154,10 @@ class StageBridgeImpl {
     capabilityAccentR: DEFAULT_WORK_ACCENT[0],
     capabilityAccentG: DEFAULT_WORK_ACCENT[1],
     capabilityAccentB: DEFAULT_WORK_ACCENT[2],
+    founderProgress: 0,
+    founderStoryProgress: 0,
+    founderFocus: 0,
+    founderChapter: 0,
     disciplineBias: 0.35,
     scrollVelocity: 0,
     dampedScrollVelocity: 0,
@@ -147,6 +180,15 @@ class StageBridgeImpl {
     capabilitiesSlotWidth: 0.42,
     capabilitiesSlotHeight: 0.28,
     capabilitiesSlotViewportHeight: 900,
+    founderSlotActive: false,
+    founderSlotCenterX: 0.3,
+    founderSlotRestDocTop: 0,
+    founderSlotMaxDocTop: 0,
+    founderSlotStickyTop: -1,
+    founderSlotWidth: 0.35,
+    founderSlotHeight: 0.55,
+    founderSlotHeightPx: 480,
+    founderSlotViewportHeight: 900,
   };
 
   get state(): ReadonlyStageState {
@@ -164,6 +206,10 @@ class StageBridgeImpl {
     this.snapshot.capabilityAccentR = this._capabilityAccentR;
     this.snapshot.capabilityAccentG = this._capabilityAccentG;
     this.snapshot.capabilityAccentB = this._capabilityAccentB;
+    this.snapshot.founderProgress = this._founderProgress;
+    this.snapshot.founderStoryProgress = this._founderStoryProgress;
+    this.snapshot.founderFocus = this._founderFocus;
+    this.snapshot.founderChapter = this._founderChapter;
     this.snapshot.disciplineBias = this._disciplineBias;
     this.snapshot.scrollVelocity = this._scrollVelocity;
     this.snapshot.dampedScrollVelocity = this._dampedScrollVelocity;
@@ -186,6 +232,15 @@ class StageBridgeImpl {
     this.snapshot.capabilitiesSlotWidth = this._capSlotWidth;
     this.snapshot.capabilitiesSlotHeight = this._capSlotHeight;
     this.snapshot.capabilitiesSlotViewportHeight = this._capSlotViewportHeight;
+    this.snapshot.founderSlotActive = this._founderSlotActive;
+    this.snapshot.founderSlotCenterX = this._founderSlotCenterX;
+    this.snapshot.founderSlotRestDocTop = this._founderSlotRestDocTop;
+    this.snapshot.founderSlotMaxDocTop = this._founderSlotMaxDocTop;
+    this.snapshot.founderSlotStickyTop = this._founderSlotStickyTop;
+    this.snapshot.founderSlotWidth = this._founderSlotWidth;
+    this.snapshot.founderSlotHeight = this._founderSlotHeight;
+    this.snapshot.founderSlotHeightPx = this._founderSlotHeightPx;
+    this.snapshot.founderSlotViewportHeight = this._founderSlotViewportHeight;
     return this.snapshot;
   }
 
@@ -234,6 +289,22 @@ class StageBridgeImpl {
     this._targetCapabilityAccentR = r;
     this._targetCapabilityAccentG = g;
     this._targetCapabilityAccentB = b;
+  }
+
+  setFounderProgress(progress: number): void {
+    this._founderProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setFounderStoryProgress(progress: number): void {
+    this._founderStoryProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setFounderFocus(active: boolean): void {
+    this._targetFounderFocus = active ? 1 : 0;
+  }
+
+  setFounderChapter(chapterIndex: number): void {
+    this._targetFounderChapter = Math.min(3, Math.max(0, chapterIndex));
   }
 
   setDisciplineBias(bias: number): void {
@@ -290,6 +361,32 @@ class StageBridgeImpl {
     this._capSlotViewportHeight = viewportHeightPx;
   }
 
+  /**
+   * Stores sticky-aware document-space track bounds for [data-founder-stage-slot].
+   * Allows zero-DOM-read viewport alignment across sticky enter, pin, and release phases.
+   */
+  setFounderSlot(
+    active: boolean,
+    centerXRatio: number,
+    restDocTopPx: number,
+    maxDocTopPx: number,
+    stickyTopPx: number,
+    widthRatio: number,
+    heightRatio: number,
+    heightPx: number,
+    viewportHeightPx: number
+  ): void {
+    this._founderSlotActive = active;
+    this._founderSlotCenterX = centerXRatio;
+    this._founderSlotRestDocTop = restDocTopPx;
+    this._founderSlotMaxDocTop = maxDocTopPx;
+    this._founderSlotStickyTop = stickyTopPx;
+    this._founderSlotWidth = widthRatio;
+    this._founderSlotHeight = heightRatio;
+    this._founderSlotHeightPx = heightPx;
+    this._founderSlotViewportHeight = viewportHeightPx;
+  }
+
   setSceneWeights(jxWeight: number, fieldWeight: number, ambientIntensity = 1): void {
     this._jxWeight = Math.min(1, Math.max(0, jxWeight));
     this._fieldWeight = Math.min(1, Math.max(0, fieldWeight));
@@ -330,6 +427,8 @@ class StageBridgeImpl {
     this._capabilityAccentR += (this._targetCapabilityAccentR - this._capabilityAccentR) * workLerp;
     this._capabilityAccentG += (this._targetCapabilityAccentG - this._capabilityAccentG) * workLerp;
     this._capabilityAccentB += (this._targetCapabilityAccentB - this._capabilityAccentB) * workLerp;
+    this._founderFocus += (this._targetFounderFocus - this._founderFocus) * workLerp;
+    this._founderChapter += (this._targetFounderChapter - this._founderChapter) * biasLerp;
   }
 
   reset(): void {
@@ -356,6 +455,12 @@ class StageBridgeImpl {
     this._capabilityAccentR = DEFAULT_WORK_ACCENT[0];
     this._capabilityAccentG = DEFAULT_WORK_ACCENT[1];
     this._capabilityAccentB = DEFAULT_WORK_ACCENT[2];
+    this._founderProgress = 0;
+    this._founderStoryProgress = 0;
+    this._targetFounderFocus = 0;
+    this._founderFocus = 0;
+    this._targetFounderChapter = 0;
+    this._founderChapter = 0;
     this._targetDisciplineBias = 0.35;
     this._disciplineBias = 0.35;
     this._scrollVelocity = 0;
@@ -372,6 +477,7 @@ class StageBridgeImpl {
     this._heroSlotActive = false;
     this._scrollY = 0;
     this._capSlotActive = false;
+    this._founderSlotActive = false;
   }
 }
 

@@ -180,6 +180,40 @@ export class StageManager {
     );
   }
 
+  syncFounderSlot(): void {
+    if (this.isDisposed || this.width === 0 || this.height === 0) return;
+
+    const slot = document.querySelector<HTMLElement>('[data-founder-stage-slot]');
+    const track = document.querySelector<HTMLElement>('[data-founder-slot-track]');
+    if (!slot || !track) {
+      stageBridge.setFounderSlot(false, 0.3, 0, 0, -1, 0.35, 0.55, 480, this.height);
+      return;
+    }
+
+    const slotRect = slot.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
+    if (slotRect.width === 0 || slotRect.height === 0) return;
+
+    const restDocTop = trackRect.top + window.scrollY;
+    const maxDocTop = Math.max(restDocTop, trackRect.bottom + window.scrollY - slotRect.height);
+    const stickyTopPx = this.tier.reducedMotion ? -1 : 0;
+    const centerXRatio = (slotRect.left + slotRect.width * 0.5) / this.width;
+    const widthRatio = slotRect.width / this.width;
+    const heightRatio = slotRect.height / this.height;
+
+    stageBridge.setFounderSlot(
+      true,
+      centerXRatio,
+      restDocTop,
+      maxDocTop,
+      stickyTopPx,
+      widthRatio,
+      heightRatio,
+      slotRect.height,
+      this.height
+    );
+  }
+
   private measureAndResize(): void {
     if (this.isDisposed || !this.renderer || !this.camera) return;
 
@@ -204,6 +238,7 @@ export class StageManager {
 
     this.syncHeroSlot();
     this.syncCapabilitiesSlot();
+    this.syncFounderSlot();
   }
 
   render(elapsedSec: number, deltaMs: number): void {
@@ -221,10 +256,37 @@ export class StageManager {
     const deltaSec = Math.min(0.05, Math.max(0.001, deltaMs / 1000));
     const state = this.director.update(elapsedSec, deltaSec);
 
-    // Subtle global camera drift linked to scroll & pointer
-    this.camera.position.x = state.pointerX * 0.08;
+    // Compute smooth camera envelope strictly for The Living Aperture (#founder)
+    const fp = state.founderProgress;
+    const founderIn = Math.min(1, Math.max(0, (fp - 0.02) / 0.14));
+    const founderOut = 1 - Math.min(1, Math.max(0, (fp - 0.84) / 0.14));
+    const founderCamWeight =
+      founderIn * founderIn * (3 - 2 * founderIn) * (founderOut * founderOut * (3 - 2 * founderOut));
+
+    let orbitCamX = 0;
+    let orbitLookX = 0;
+    let orbitDollyZ = 0;
+    if (founderCamWeight > 0.002) {
+      const s = state.founderStoryProgress;
+      const toRight = Math.min(1, Math.max(0, (s - 0.2) / 0.2));
+      const toLeft = Math.min(1, Math.max(0, (s - 0.45) / 0.26));
+      const toCenter = Math.min(1, Math.max(0, (s - 0.72) / 0.22));
+      const sRight = toRight * toRight * (3 - 2 * toRight);
+      const sLeft = toLeft * toLeft * (3 - 2 * toLeft);
+      const sCenter = toCenter * toCenter * (3 - 2 * toCenter);
+
+      const scaleFactor = this.width < 768 ? 0.22 : this.width < 1024 ? 0.6 : 1.0;
+      const rawOrbit = (sRight * 0.68 - sLeft * 1.24 + sCenter * 0.56) * scaleFactor;
+      orbitCamX = rawOrbit * founderCamWeight;
+      orbitLookX = rawOrbit * 0.58 * founderCamWeight;
+      orbitDollyZ = -(0.52 * Math.sin(s * Math.PI) + 0.18 * (1 - sCenter)) * founderCamWeight;
+    }
+
+    // Subtle global camera drift + weighted Founder installation camera orbit
+    this.camera.position.x = state.pointerX * (0.08 + founderCamWeight * 0.09) + orbitCamX;
     this.camera.position.y = -state.pointerY * 0.06 - state.scrollProgress * 0.22;
-    this.camera.lookAt(0, -state.scrollProgress * 0.12, 0);
+    this.camera.position.z = 5.2 + orbitDollyZ;
+    this.camera.lookAt(orbitLookX, -state.scrollProgress * 0.12, 0);
 
     this.renderer.render(this.scene, this.camera);
   }
