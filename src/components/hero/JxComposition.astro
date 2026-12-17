@@ -1,0 +1,120 @@
+---
+/**
+ * Architectural geometric composition inspired by src/assets/jx-mark.png.
+ * Combines layered vector construction geometry, offset Z-depth wireframe,
+ * and dual-stroke cyan-to-violet emblem planes with CSS 3D perspective.
+ */
+---
+
+<div
+  aria-hidden="true"
+  data-hero-stage
+  class="hero-jx-stage relative mx-auto flex w-full max-w-[30rem] items-center justify-center select-none lg:max-w-none"
+>
+  <!-- Layer 1: Volumetric cyan-to-violet ambient light field -->
+  <div class="hero-jx-glow pointer-events-none absolute inset-[-12%] rounded-full"></div>
+
+  <!-- Layer 2: 3D Perspective Container -->
+  <div data-hero-rig class="hero-jx-rig relative w-full aspect-[4/3] max-w-[34rem]">
+    <!-- Back architectural blueprint plane (Z-recessed) -->
+    <svg
+      viewBox="0 0 480 360"
+      fill="none"
+      class="hero-jx-plane-back pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <defs>
+        <linearGradient id="hero-grid-stroke" x1="40" y1="320" x2="440" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.28" />
+          <stop offset="50%" stop-color="#5294FF" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#A855F7" stop-opacity="0.26" />
+        </linearGradient>
+      </defs>
+
+      <!-- Diagonal structural construction rays aligned to JX stroke angles -->
+      <line x1="68" y1="328" x2="328" y2="28" stroke="url(#hero-grid-stroke)" stroke-width="1" />
+      <line x1="142" y1="28" x2="412" y2="332" stroke="url(#hero-grid-stroke)" stroke-width="1" />
+      <line x1="36" y1="180" x2="444" y2="180" stroke="rgba(166, 179, 201, 0.1)" stroke-dasharray="4 6" />
+      <line x1="240" y1="24" x2="240" y2="336" stroke="rgba(166, 179, 201, 0.08)" stroke-dasharray="4 6" />
+
+      <!-- Outer architectural framing brackets -->
+      <path d="M 48 64 L 48 40 L 72 40" stroke="rgba(124, 176, 255, 0.3)" stroke-width="1.2" />
+      <path d="M 408 40 L 432 40 L 432 64" stroke="rgba(168, 85, 247, 0.3)" stroke-width="1.2" />
+      <path d="M 48 296 L 48 320 L 72 320" stroke="rgba(34, 211, 238, 0.3)" stroke-width="1.2" />
+      <path d="M 408 320 L 432 320 L 432 296" stroke="rgba(168, 85, 247, 0.25)" stroke-width="1.2" />
+
+      <!-- Calibration nodes -->
+      <circle cx="240" cy="180" r="3" fill="#5294FF" fill-opacity="0.55" />
+      <circle cx="152" cy="84" r="2.2" fill="#22D3EE" fill-opacity="0.6" />
+      <circle cx="332" cy="276" r="2.2" fill="#A855F7" fill-opacity="0.6" />
+    </svg>
+
+    <!-- Layer 3: Mid-depth wireframe echo of JX geometry -->
+    <div class="hero-jx-plane-mid pointer-events-none absolute inset-[12%]">
+      <div data-hero-echo class="h-full w-full">
+        <svg viewBox="0 0 360 220" fill="none" class="h-full w-full">
+          <path
+            d="M 70 9 L 142 9 Q 149 9 154 15 L 199 71 Q 204 78 199 85 L 136 176 Q 119 209 92 210 L 18 210 Q 11 210 15 203 L 43 166 Q 48 160 56 160 L 74 160 L 128 94 Q 131 89 127 83 L 67 15 Q 64 9 70 9 Z"
+            stroke="rgba(34, 211, 238, 0.32)"
+            stroke-width="1.35"
+          />
+          <path
+            d="M 275 9 L 344 9 Q 350 9 346 15 L 269 105 Q 264 111 269 117 L 338 203 Q 342 210 334 210 L 259 210 Q 254 210 250 205 L 194 119 Q 190 112 195 105 L 269 14 Q 272 9 275 9 Z"
+            stroke="rgba(168, 85, 247, 0.32)"
+            stroke-width="1.35"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Layer 4: Primary illuminated JX emblem plane -->
+    <div class="hero-jx-plane-front relative h-full w-full p-[12%]">
+      <svg viewBox="0 0 360 220" fill="none" data-hero-emblem class="h-full w-full">
+      <defs>
+        <linearGradient id="hero-jx-left" x1="16" y1="210" x2="202" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#06F0FF" />
+          <stop offset="52%" stop-color="#19A8FF" />
+          <stop offset="100%" stop-color="#3B82F6" />
+        </linearGradient>
+        <linearGradient id="hero-jx-right" x1="191" y1="112" x2="348" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#5B5CF6" />
+          <stop offset="58%" stop-color="#8B5CF6" />
+          <stop offset="100%" stop-color="#B05CFF" />
+        </linearGradient>
+        <linearGradient id="hero-jx-rim-left" x1="20" y1="20" x2="200" y2="190" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E0F7FF" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.1" />
+        </linearGradient>
+        <linearGradient id="hero-jx-rim-right" x1="190" y1="20" x2="340" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#EDE9FE" stop-opacity="0.68" />
+          <stop offset="100%" stop-color="#A855F7" stop-opacity="0.12" />
+        </linearGradient>
+      </defs>
+
+      <!-- Left J-chevron interlocking group -->
+      <g data-hero-stroke-left>
+        <path
+          d="M 70 9 L 142 9 Q 149 9 154 15 L 199 71 Q 204 78 199 85 L 136 176 Q 119 209 92 210 L 18 210 Q 11 210 15 203 L 43 166 Q 48 160 56 160 L 74 160 L 128 94 Q 131 89 127 83 L 67 15 Q 64 9 70 9 Z"
+          fill="url(#hero-jx-left)"
+          stroke="url(#hero-jx-rim-left)"
+          stroke-width="1.25"
+        />
+      </g>
+
+      <!-- Right <-chevron interlocking group -->
+      <g data-hero-stroke-right>
+        <path
+          d="M 275 9 L 344 9 Q 350 9 346 15 L 269 105 Q 264 111 269 117 L 338 203 Q 342 210 334 210 L 259 210 Q 254 210 250 205 L 194 119 Q 190 112 195 105 L 269 14 Q 272 9 275 9 Z"
+          fill="url(#hero-jx-right)"
+          stroke="url(#hero-jx-rim-right)"
+          stroke-width="1.25"
+        />
+      </g>
+      </svg>
+    </div>
+
+    <!-- Layer 5: Foreground luminous axis & calibration reticle -->
+    <div class="hero-jx-reticle pointer-events-none absolute inset-0 flex items-center justify-center">
+      <div class="h-24 w-px bg-gradient-to-b from-transparent via-[#7cb0ff]/45 to-transparent"></div>
+    </div>
+  </div>
+</div>

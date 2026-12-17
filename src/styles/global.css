@@ -25,6 +25,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Fluid Type Scale (rem-anchored, max <= 2.5x min for WCAG 1.4.4 zoom compliance) */
+  --text-display-hero: clamp(2.1rem, 1.2rem + 2.85vw, 3.9rem);
   --text-display-xl: clamp(2.35rem, 1.4rem + 3.2vw, 4.75rem);
   --text-display-lg: clamp(1.85rem, 1.25rem + 2.1vw, 3.35rem);
   --text-display-md: clamp(1.4rem, 1.1rem + 1.1vw, 2.15rem);
@@ -149,4 +150,83 @@
 [data-nav-link][data-active="true"] {
   background-color: var(--color-surface-elevated);
   color: var(--color-ink);
+}
+
+/* Phase 3 Hero Visual & Spatial Depth Styling */
+.hero-headline-accent {
+  background: linear-gradient(105deg, #f5f9ff 10%, #a5d8ff 62%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-bottom-bridge {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(13, 17, 26, 0.45) 70%,
+    rgba(13, 17, 26, 0.78) 100%
+  );
+}
+
+.hero-jx-stage {
+  perspective: 1100px;
+}
+
+.hero-jx-rig {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-jx-plane-back {
+  transform: translateZ(-36px);
+}
+
+.hero-jx-plane-mid {
+  transform: translateZ(-18px);
+}
+
+.hero-jx-plane-front {
+  transform: translateZ(12px);
+  filter: drop-shadow(0 18px 36px rgba(10, 22, 48, 0.55));
+}
+
+.hero-jx-reticle {
+  transform: translateZ(26px);
+}
+
+.hero-jx-glow {
+  background:
+    radial-gradient(46% 44% at 38% 58%, rgba(6, 240, 255, 0.16) 0%, transparent 72%),
+    radial-gradient(46% 44% at 66% 42%, rgba(168, 85, 247, 0.16) 0%, transparent 72%);
+  filter: blur(28px);
+}
+
+.hero-scroll-dot {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-scroll-pulse 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-scroll-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-jx-rig,
+  .hero-jx-plane-back,
+  .hero-jx-plane-mid,
+  .hero-jx-plane-front,
+  .hero-jx-reticle {
+    transform: none;
+    will-change: auto;
+  }
 }

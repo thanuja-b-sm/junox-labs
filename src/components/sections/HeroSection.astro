@@ -1,57 +1,95 @@
 ---
-import DomainBadge from '@/components/ui/DomainBadge.astro';
+import JxComposition from '@/components/hero/JxComposition.astro';
 import SectionLabel from '@/components/ui/SectionLabel.astro';
-import { SITE_CONFIG } from '@/data/site';
 ---
 
-<section id="hero" data-section="hero" class="relative flex min-h-[calc(100dvh-4.5rem)] items-center">
-  <div class="section-shell grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
-    <div class="space-y-6" data-animate="hero-content">
-      <SectionLabel index="01" label="Independent Technology Company" />
+<section
+  id="hero"
+  data-section="hero"
+  class="relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-between overflow-x-clip"
+>
+  <!-- Subtle bottom atmospheric bridge into Company Introduction -->
+  <div
+    aria-hidden="true"
+    class="hero-bottom-bridge pointer-events-none absolute inset-x-0 bottom-0 h-40"
+  ></div>
+
+  <div
+    class="relative z-10 mx-auto my-auto grid w-full max-w-[var(--container-max)] items-center gap-5 px-5 pt-5 pb-3 sm:gap-10 sm:px-8 sm:pt-10 sm:pb-6 lg:grid-cols-[1.18fr_0.82fr] lg:gap-10 lg:py-10"
+  >
+    <div class="space-y-4 sm:space-y-6 md:space-y-7" data-animate="hero-content">
+      <div data-animate="hero-eyebrow">
+        <SectionLabel index="01" label="Junox Labs" />
+      </div>
 
       <h1
-        class="heading-balance font-[family-name:var(--font-display)] text-[length:var(--text-display-xl)] font-semibold tracking-tight text-[var(--color-ink)]"
+        data-animate="hero-title"
+        class="heading-balance font-[family-name:var(--font-display)] text-[length:var(--text-display-hero)] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--color-ink)]"
       >
-        Engineering software, intelligence, and applied systems from first principles.
+        Ideas into technology.<br />
+        <span class="hero-headline-accent">Possibilities into reality.</span>
       </h1>
 
-      <p class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]">
-        {SITE_CONFIG.description}
+      <p
+        data-animate="hero-desc"
+        class="prose-pretty max-w-[54ch] text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]"
+      >
+        An independent technology company exploring, engineering and building digital products, intelligent systems and new possibilities.
       </p>
 
-      <div class="flex flex-wrap items-center gap-4 pt-2">
+      <div data-animate="hero-actions" class="flex flex-wrap items-center gap-3 pt-1 sm:gap-3.5">
         <a
           href="#work"
-          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-2.5 text-sm font-semibold text-[#04070d] no-underline transition-colors hover:bg-[var(--color-accent-bright)]"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-[#04070d] no-underline transition-colors hover:bg-[var(--color-accent-bright)] sm:px-6"
         >
-          Explore Selected Work
+          <span>Explore Work</span>
+          <span aria-hidden="true" class="font-mono text-xs">&rarr;</span>
         </a>
         <a
           href="#contact"
-          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-6 py-2.5 text-sm font-medium text-[var(--color-ink)] no-underline transition-colors hover:border-[var(--color-accent)]"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)]/80 px-5 py-2.5 text-sm font-medium text-[var(--color-ink)] no-underline backdrop-blur-sm transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-bright)] sm:px-6"
         >
-          Open Command Contact
+          Start a Conversation
         </a>
       </div>
+
+      <p
+        data-animate="hero-disciplines"
+        class="pt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)] sm:pt-1"
+      >
+        Software · Web &amp; Desktop · AI / ML · Data Science · R&amp;D
+      </p>
     </div>
 
-    <aside
-      aria-label="Core technology disciplines"
-      data-animate="hero-panel"
-      class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/90 p-6 backdrop-blur-sm"
+    <div
+      data-animate="hero-visual"
+      class="mx-auto w-full max-w-[12.75rem] sm:max-w-[20rem] lg:max-w-none"
     >
-      <p class="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-        Operating Domains
-      </p>
-      <ul class="flex flex-wrap gap-2 list-none m-0 p-0">
-        {
-          SITE_CONFIG.domains.map((domain) => (
-            <li>
-              <DomainBadge label={domain} />
-            </li>
-          ))
-        }
-      </ul>
-    </aside>
+      <JxComposition />
+    </div>
+  </div>
+
+  <!-- Subtle scroll cue bridging Hero into Company Introduction -->
+  <div
+    data-animate="hero-scroll"
+    class="relative z-10 mx-auto flex w-full max-w-[var(--container-max)] items-center justify-between px-5 pb-4 pt-1 sm:px-8 sm:pb-6 sm:pt-2"
+  >
+    <a
+      href="#company"
+      class="group inline-flex items-center gap-3 text-xs font-mono uppercase tracking-[0.16em] text-[var(--color-ink-muted)] no-underline transition-colors hover:text-[var(--color-ink)]"
+    >
+      <span
+        aria-hidden="true"
+        class="relative flex h-6 w-4 items-start justify-center rounded-full border border-[var(--color-border-strong)] p-1"
+      >
+        <span class="hero-scroll-dot h-1.5 w-1 rounded-full bg-[var(--color-accent-bright)]"></span>
+      </span>
+      <span>Scroll to explore</span>
+    </a>
+
+    <span
+      aria-hidden="true"
+      class="hidden h-px flex-1 max-w-xs bg-gradient-to-r from-[var(--color-border-subtle)] to-transparent sm:block ml-6"
+    ></span>
   </div>
 </section>

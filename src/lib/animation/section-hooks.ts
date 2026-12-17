@@ -76,17 +76,129 @@ export function initSectionHooks(): SectionHooksHandle {
     });
   });
 
-  // Desktop & tablet subtle demonstration reveals (final choreography deferred)
+  // Desktop & tablet Hero + subtle section demonstration reveals
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-    const heroPanel = document.querySelector<HTMLElement>('[data-animate="hero-panel"]');
-    if (heroPanel) {
-      gsap.from(heroPanel, {
+    const heroSection = document.querySelector<HTMLElement>('[data-section="hero"]');
+    const heroContentItems = heroSection?.querySelectorAll<HTMLElement>(
+      '[data-animate="hero-eyebrow"], [data-animate="hero-title"], [data-animate="hero-desc"], [data-animate="hero-actions"], [data-animate="hero-disciplines"]'
+    );
+    if (heroContentItems && heroContentItems.length > 0) {
+      gsap.from(heroContentItems, {
         y: 14,
-        duration: 0.7,
+        duration: 0.72,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      });
+    }
+
+    const heroStage = heroSection?.querySelector<HTMLElement>('[data-hero-stage]');
+    const heroRig = heroSection?.querySelector<HTMLElement>('[data-hero-rig]');
+    const heroEmblem = heroSection?.querySelector<HTMLElement>('[data-hero-emblem]');
+    const heroEcho = heroSection?.querySelector<HTMLElement>('[data-hero-echo]');
+    const heroScrollCue = heroSection?.querySelector<HTMLElement>('[data-animate="hero-scroll"]');
+
+    if (heroRig) {
+      gsap.from(heroRig, {
+        y: 16,
+        scale: 0.96,
+        duration: 0.85,
         delay: 0.08,
         ease: 'power3.out',
         clearProps: 'transform',
       });
+    }
+
+    if (heroEmblem) {
+      gsap.to(heroEmblem, {
+        y: -5,
+        duration: 4.8,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+    }
+
+    const heroEchoInner = heroEcho?.querySelector<SVGElement>('svg') ?? null;
+    if (heroEchoInner) {
+      gsap.to(heroEchoInner, {
+        y: 4,
+        duration: 5.6,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+    }
+
+    // Subtle scroll parallax handoff into Company Introduction (desktop+)
+    if (heroSection && heroStage && window.matchMedia('(min-width: 1024px)').matches) {
+      gsap.to(heroStage, {
+        y: -30,
+        opacity: 0.45,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroSection,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+    }
+
+    if (heroSection && heroScrollCue) {
+      gsap.to(heroScrollCue, {
+        opacity: 0,
+        y: -8,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroSection,
+          start: 'top top',
+          end: '30% top',
+          scrub: true,
+        },
+      });
+    }
+
+    // Subtle pointer depth tilt on desktop fine pointers only
+    let cleanupPointer: (() => void) | null = null;
+    if (
+      heroSection &&
+      heroRig &&
+      window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches
+    ) {
+      const rotX = gsap.quickTo(heroRig, 'rotationX', { duration: 0.55, ease: 'power3.out' });
+      const rotY = gsap.quickTo(heroRig, 'rotationY', { duration: 0.55, ease: 'power3.out' });
+      const echoX = heroEcho
+        ? gsap.quickTo(heroEcho, 'x', { duration: 0.65, ease: 'power3.out' })
+        : null;
+      const echoY = heroEcho
+        ? gsap.quickTo(heroEcho, 'y', { duration: 0.65, ease: 'power3.out' })
+        : null;
+
+      const onPointerMove = (event: PointerEvent) => {
+        const rect = heroSection.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        rotY(nx * 9);
+        rotX(-ny * 7);
+        echoX?.(-nx * 12);
+        echoY?.(-ny * 10);
+      };
+
+      const onPointerLeave = () => {
+        rotX(0);
+        rotY(0);
+        echoX?.(0);
+        echoY?.(0);
+      };
+
+      heroSection.addEventListener('pointermove', onPointerMove, { passive: true });
+      heroSection.addEventListener('pointerleave', onPointerLeave);
+      cleanupPointer = () => {
+        heroSection.removeEventListener('pointermove', onPointerMove);
+        heroSection.removeEventListener('pointerleave', onPointerLeave);
+      };
     }
 
     const sections = gsap.utils.toArray<HTMLElement>('[data-section]');
@@ -115,10 +227,27 @@ export function initSectionHooks(): SectionHooksHandle {
         });
       }
     });
+
+    return () => {
+      cleanupPointer?.();
+    };
   });
 
-  // Mobile: lighter vertical motion, no stagger queues or heavy travel distances
+  // Mobile: lighter vertical motion, no heavy ambient loops or pointer tracking
   mm.add(MOTION_MEDIA_QUERIES.mobile, () => {
+    const heroMobileTargets = document.querySelectorAll<HTMLElement>(
+      '[data-section="hero"] [data-animate="hero-title"], [data-section="hero"] [data-animate="hero-visual"]'
+    );
+    if (heroMobileTargets.length > 0) {
+      gsap.from(heroMobileTargets, {
+        y: 10,
+        duration: 0.5,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      });
+    }
+
     const sections = gsap.utils.toArray<HTMLElement>('[data-section]');
     sections.forEach((section) => {
       if (section.dataset.section === 'hero') return;
