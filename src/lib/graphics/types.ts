@@ -24,6 +24,11 @@ export interface ReadonlyStageState {
   readonly scrollProgress: number;
   readonly heroProgress: number;
   readonly companyProgress: number;
+  readonly workProgress: number;
+  readonly workFocus: number;
+  readonly workAccentR: number;
+  readonly workAccentG: number;
+  readonly workAccentB: number;
   readonly disciplineBias: number;
   readonly scrollVelocity: number;
   readonly dampedScrollVelocity: number;

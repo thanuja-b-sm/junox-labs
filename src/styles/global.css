@@ -250,3 +250,13 @@ html[data-webgl-active="true"] .hero-fallback-emblem {
     will-change: auto;
   }
 }
+
+/* Full-screen project presentation top-layer dialog */
+dialog.product-presentation-dialog {
+  inset: 0;
+  overscroll-behavior: contain;
+}
+
+dialog.product-presentation-dialog::backdrop {
+  background-color: #060911;
+}

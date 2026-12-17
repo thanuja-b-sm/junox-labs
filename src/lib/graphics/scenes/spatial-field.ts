@@ -5,6 +5,7 @@ import {
   Points,
   ShaderMaterial,
   Vector2,
+  Vector3,
 } from 'three';
 import fieldFrag from '../shaders/field.frag?raw';
 import fieldVert from '../shaders/field.vert?raw';
@@ -67,6 +68,9 @@ export class SpatialFieldScene implements StageModule {
         uPointer: { value: new Vector2(0, 0) },
         uPointScale: { value: Math.min(window.devicePixelRatio || 1, maxDpr) },
         uFieldWeight: { value: 0.2 },
+        uWorkProgress: { value: 0 },
+        uWorkFocus: { value: 0 },
+        uWorkAccent: { value: new Vector3(0.024, 0.72, 0.94) },
       },
     });
 
@@ -92,6 +96,13 @@ export class SpatialFieldScene implements StageModule {
     this.material.uniforms.uScrollVelocity.value = state.dampedScrollVelocity;
     this.material.uniforms.uPointer.value.copy(this.pointerScratch);
     this.material.uniforms.uFieldWeight.value = state.fieldWeight;
+    this.material.uniforms.uWorkProgress.value = state.workProgress;
+    this.material.uniforms.uWorkFocus.value = state.workFocus;
+    (this.material.uniforms.uWorkAccent.value as Vector3).set(
+      state.workAccentR,
+      state.workAccentG,
+      state.workAccentB
+    );
 
     // Subtle field rotation coupled to scroll state
     this.points.rotation.x = -0.18 + state.scrollProgress * 0.22 + state.companyProgress * 0.08;

@@ -2,10 +2,34 @@ import type { ActiveVisualScene, ReadonlyStageState } from './types';
 
 type SceneChangeListener = (scene: ActiveVisualScene) => void;
 
+const DEFAULT_WORK_ACCENT: readonly [number, number, number] = [0.024, 0.72, 0.94];
+
+function parseHexColor(hex: string | null): readonly [number, number, number] {
+  if (!hex) return DEFAULT_WORK_ACCENT;
+  const clean = hex.startsWith('#') ? hex.slice(1) : hex;
+  if (clean.length !== 6) return DEFAULT_WORK_ACCENT;
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
+    return DEFAULT_WORK_ACCENT;
+  }
+  return [r / 255, g / 255, b / 255];
+}
+
 class StageBridgeImpl {
   private _scrollProgress = 0;
   private _heroProgress = 0;
   private _companyProgress = 0;
+  private _workProgress = 0;
+  private _targetWorkFocus = 0;
+  private _workFocus = 0;
+  private _targetWorkAccentR = DEFAULT_WORK_ACCENT[0];
+  private _targetWorkAccentG = DEFAULT_WORK_ACCENT[1];
+  private _targetWorkAccentB = DEFAULT_WORK_ACCENT[2];
+  private _workAccentR = DEFAULT_WORK_ACCENT[0];
+  private _workAccentG = DEFAULT_WORK_ACCENT[1];
+  private _workAccentB = DEFAULT_WORK_ACCENT[2];
   private _targetDisciplineBias = 0.35;
   private _disciplineBias = 0.35;
   private _scrollVelocity = 0;
@@ -34,6 +58,11 @@ class StageBridgeImpl {
     scrollProgress: number;
     heroProgress: number;
     companyProgress: number;
+    workProgress: number;
+    workFocus: number;
+    workAccentR: number;
+    workAccentG: number;
+    workAccentB: number;
     disciplineBias: number;
     scrollVelocity: number;
     dampedScrollVelocity: number;
@@ -53,6 +82,11 @@ class StageBridgeImpl {
     scrollProgress: 0,
     heroProgress: 0,
     companyProgress: 0,
+    workProgress: 0,
+    workFocus: 0,
+    workAccentR: DEFAULT_WORK_ACCENT[0],
+    workAccentG: DEFAULT_WORK_ACCENT[1],
+    workAccentB: DEFAULT_WORK_ACCENT[2],
     disciplineBias: 0.35,
     scrollVelocity: 0,
     dampedScrollVelocity: 0,
@@ -74,6 +108,11 @@ class StageBridgeImpl {
     this.snapshot.scrollProgress = this._scrollProgress;
     this.snapshot.heroProgress = this._heroProgress;
     this.snapshot.companyProgress = this._companyProgress;
+    this.snapshot.workProgress = this._workProgress;
+    this.snapshot.workFocus = this._workFocus;
+    this.snapshot.workAccentR = this._workAccentR;
+    this.snapshot.workAccentG = this._workAccentG;
+    this.snapshot.workAccentB = this._workAccentB;
     this.snapshot.disciplineBias = this._disciplineBias;
     this.snapshot.scrollVelocity = this._scrollVelocity;
     this.snapshot.dampedScrollVelocity = this._dampedScrollVelocity;
@@ -103,6 +142,21 @@ class StageBridgeImpl {
 
   setCompanyProgress(progress: number): void {
     this._companyProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setWorkProgress(progress: number): void {
+    this._workProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setWorkFocus(active: boolean): void {
+    this._targetWorkFocus = active ? 1 : 0;
+  }
+
+  setWorkAccent(hex: string | null): void {
+    const [r, g, b] = parseHexColor(hex);
+    this._targetWorkAccentR = r;
+    this._targetWorkAccentG = g;
+    this._targetWorkAccentB = b;
   }
 
   setDisciplineBias(bias: number): void {
@@ -163,18 +217,32 @@ class StageBridgeImpl {
     const pointerLerp = 1 - Math.exp(-7.0 * dt);
     const velocityLerp = 1 - Math.exp(-6.0 * dt);
     const biasLerp = 1 - Math.exp(-4.5 * dt);
+    const workLerp = 1 - Math.exp(-5.0 * dt);
 
     this._pointerX += (this._targetPointerX - this._pointerX) * pointerLerp;
     this._pointerY += (this._targetPointerY - this._pointerY) * pointerLerp;
     this._dampedScrollVelocity +=
       (this._scrollVelocity - this._dampedScrollVelocity) * velocityLerp;
     this._disciplineBias += (this._targetDisciplineBias - this._disciplineBias) * biasLerp;
+    this._workFocus += (this._targetWorkFocus - this._workFocus) * workLerp;
+    this._workAccentR += (this._targetWorkAccentR - this._workAccentR) * workLerp;
+    this._workAccentG += (this._targetWorkAccentG - this._workAccentG) * workLerp;
+    this._workAccentB += (this._targetWorkAccentB - this._workAccentB) * workLerp;
   }
 
   reset(): void {
     this._scrollProgress = 0;
     this._heroProgress = 0;
     this._companyProgress = 0;
+    this._workProgress = 0;
+    this._targetWorkFocus = 0;
+    this._workFocus = 0;
+    this._targetWorkAccentR = DEFAULT_WORK_ACCENT[0];
+    this._targetWorkAccentG = DEFAULT_WORK_ACCENT[1];
+    this._targetWorkAccentB = DEFAULT_WORK_ACCENT[2];
+    this._workAccentR = DEFAULT_WORK_ACCENT[0];
+    this._workAccentG = DEFAULT_WORK_ACCENT[1];
+    this._workAccentB = DEFAULT_WORK_ACCENT[2];
     this._targetDisciplineBias = 0.35;
     this._disciplineBias = 0.35;
     this._scrollVelocity = 0;

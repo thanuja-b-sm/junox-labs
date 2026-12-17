@@ -1,4 +1,4 @@
-import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three';
+import { Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
 import ambientFrag from '../shaders/ambient.frag?raw';
 import ambientVert from '../shaders/ambient.vert?raw';
 import type { ReadonlyStageState, StageContext, StageModule } from '../types';
@@ -29,6 +29,9 @@ export class AmbientScene implements StageModule {
         uResolution: { value: new Vector2(1440, 900) },
         uIntensity: { value: 1 },
         uFieldWeight: { value: 0.2 },
+        uWorkProgress: { value: 0 },
+        uWorkFocus: { value: 0 },
+        uWorkAccent: { value: new Vector3(0.024, 0.72, 0.94) },
       },
     });
 
@@ -53,6 +56,13 @@ export class AmbientScene implements StageModule {
     this.material.uniforms.uPointer.value.copy(this.pointerScratch);
     this.material.uniforms.uIntensity.value = state.ambientIntensity;
     this.material.uniforms.uFieldWeight.value = state.fieldWeight;
+    this.material.uniforms.uWorkProgress.value = state.workProgress;
+    this.material.uniforms.uWorkFocus.value = state.workFocus;
+    (this.material.uniforms.uWorkAccent.value as Vector3).set(
+      state.workAccentR,
+      state.workAccentG,
+      state.workAccentB
+    );
   }
 
   dispose(): void {

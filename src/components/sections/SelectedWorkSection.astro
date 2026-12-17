@@ -1,75 +1,73 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import DomainBadge from '@/components/ui/DomainBadge.astro';
+import { ProductGalleryIsland } from '@/components/islands/ProductGalleryIsland';
 import SectionLabel from '@/components/ui/SectionLabel.astro';
+import { formatProductIndex, serializeProjects } from '@/lib/products/catalog';
 
 interface Props {
   projects: readonly CollectionEntry<'projects'>[];
 }
 
 const { projects } = Astro.props;
+const serializedProducts = serializeProjects(projects);
 ---
 
-<section id="work" data-section="work" class="border-t border-[var(--color-border-subtle)]">
-  <div class="section-shell space-y-12">
-    <div data-animate="reveal" class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div class="space-y-4">
-        <SectionLabel index="03" label="Selected Work & Product Gallery" />
-        <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
-          Multi-domain products and technical systems.
+<section
+  id="work"
+  data-section="work"
+  class="work-section relative overflow-x-clip"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none mx-auto h-px w-full max-w-[var(--container-max)] bg-gradient-to-r from-transparent via-[var(--color-border-subtle)] to-transparent"
+  />
+
+  <div class="section-shell space-y-10">
+    <div
+      data-animate="reveal"
+      class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+    >
+      <div class="space-y-3">
+        <SectionLabel index="03" label="Selected Work" />
+        <h2 class="heading-balance max-w-2xl text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
+          Selected products and technical systems.
         </h2>
       </div>
-      <p class="prose-pretty text-sm text-[var(--color-ink-secondary)] md:max-w-md">
-        Representative products and research prototypes across desktop, web, AI/ML, and data analytics. Interactive gallery filtering and inspection mount here in Phase 3.
+      <p class="prose-pretty text-sm leading-relaxed text-[var(--color-ink-secondary)] md:max-w-sm">
+        Click any preview to enter its full-screen presentation. Visuals shown are conceptual
+        representations pending production screenshots.
       </p>
     </div>
 
-    <div data-animate-group class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {
-        projects.map((entry) => {
-          const { title, tagline, domainLabel, status, year, stack, visual, visualAlt, summary } =
-            entry.data;
-          return (
-            <article data-animate="stagger" class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)]">
-              <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]">
-                <Image
-                  src={visual}
-                  alt={visualAlt}
-                  width={800}
-                  height={500}
-                  loading="lazy"
-                  class="h-full w-full object-cover"
-                />
+    <ProductGalleryIsland client:visible products={serializedProducts} />
+
+    <noscript>
+      <div class="grid gap-6 border-t border-[var(--color-border-subtle)] pt-8 md:grid-cols-2">
+        {
+          serializedProducts.map((item) => (
+            <article class="space-y-4 rounded-xl border border-[var(--color-border-subtle)] bg-[#0b0f18] p-6">
+              <div class="flex items-center justify-between gap-2 font-mono text-xs text-[var(--color-ink-muted)]">
+                <span>
+                  {formatProductIndex(item.order)} · {item.domainLabel}
+                </span>
+                <span>
+                  {item.status} · {item.year}
+                </span>
               </div>
-
-              <div class="flex flex-1 flex-col gap-4 p-6">
-                <div class="flex items-center justify-between gap-2">
-                  <DomainBadge label={domainLabel} tone="accent" />
-                  <span class="font-mono text-xs uppercase text-[var(--color-ink-muted)]">
-                    {status} · {year}
-                  </span>
-                </div>
-
-                <div>
-                  <h3 class="text-xl font-semibold text-[var(--color-ink)]">{title}</h3>
-                  <p class="mt-2 text-sm text-[var(--color-ink-secondary)]">{tagline}</p>
-                </div>
-
-                <p class="text-sm text-[var(--color-ink-muted)]">{summary}</p>
-
-                <ul class="mt-auto flex flex-wrap gap-1.5 pt-2 list-none m-0 p-0">
-                  {stack.map((tech) => (
-                    <li class="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-2 py-0.5 font-mono text-xs text-[var(--color-ink-secondary)]">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <h3 class="text-xl font-semibold text-[var(--color-ink)]">{item.title}</h3>
+              <p class="text-sm text-[var(--color-ink-secondary)]">{item.summary}</p>
+              <ul class="space-y-1 text-xs text-[var(--color-ink-muted)]">
+                {item.highlights.map((highlight) => (
+                  <li>• {highlight}</li>
+                ))}
+              </ul>
+              <p class="font-mono text-xs text-[var(--color-ink-secondary)]">
+                Stack: {item.stack.join(' · ')}
+              </p>
             </article>
-          );
-        })
-      }
-    </div>
+          ))
+        }
+      </div>
+    </noscript>
   </div>
 </section>

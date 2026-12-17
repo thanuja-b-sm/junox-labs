@@ -5,6 +5,9 @@ uniform vec2 uPointer;
 uniform vec2 uResolution;
 uniform float uIntensity;
 uniform float uFieldWeight;
+uniform float uWorkProgress;
+uniform float uWorkFocus;
+uniform vec3 uWorkAccent;
 
 varying vec2 vUv;
 
@@ -77,10 +80,15 @@ void main() {
   vec3 mixedField = mix(cyanField, blueField, smoothstep(0.0, 0.6, uScrollProgress));
   mixedField = mix(mixedField, violetField, violetMask * 0.68);
 
+  // Subtle product-showcase optical tint while browsing #work or inspecting a product
+  float workBand = smoothstep(0.04, 0.28, uWorkProgress) * (1.0 - smoothstep(0.82, 1.0, uWorkProgress));
+  float accentWeight = clamp(workBand * 0.24 + uWorkFocus * 0.28, 0.0, 0.45);
+  mixedField = mix(mixedField, uWorkAccent, accentWeight);
+
   float fieldDensity = (cyanMask * 0.55 + violetMask * 0.45) * (0.14 + velBoost * 0.12 + uFieldWeight * 0.05);
   vec3 color = baseVoid;
   color += mixedField * fieldDensity * uIntensity;
-  color += mix(cyanField, violetField, 0.5) * pointerGlow * uIntensity;
+  color += mix(mix(cyanField, violetField, 0.5), uWorkAccent, accentWeight * 0.85) * pointerGlow * uIntensity;
 
   // Subtle vignette preserving high legibility behind DOM typography
   float vignette = smoothstep(1.35, 0.22, length(centered));
