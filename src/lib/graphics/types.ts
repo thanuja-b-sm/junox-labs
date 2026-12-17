@@ -22,6 +22,7 @@ export type ActiveVisualScene = 'jx' | 'ambient';
 
 export interface ReadonlyStageState {
   readonly scrollProgress: number;
+  readonly heroProgress: number;
   readonly scrollVelocity: number;
   readonly dampedScrollVelocity: number;
   readonly pointerX: number;
@@ -31,6 +32,11 @@ export interface ReadonlyStageState {
   readonly jxWeight: number;
   readonly fieldWeight: number;
   readonly ambientIntensity: number;
+  readonly heroSlotActive: boolean;
+  readonly heroSlotCenterX: number;
+  readonly heroSlotCenterY: number;
+  readonly heroSlotWidth: number;
+  readonly heroSlotHeight: number;
 }
 
 export interface StageContext {

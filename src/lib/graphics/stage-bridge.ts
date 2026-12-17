@@ -4,6 +4,7 @@ type SceneChangeListener = (scene: ActiveVisualScene) => void;
 
 class StageBridgeImpl {
   private _scrollProgress = 0;
+  private _heroProgress = 0;
   private _scrollVelocity = 0;
   private _dampedScrollVelocity = 0;
   private _targetPointerX = 0;
@@ -16,11 +17,19 @@ class StageBridgeImpl {
   private _fieldWeight = 0.2;
   private _ambientIntensity = 1;
 
+  // Document-space cached Hero stage anchor (updated only on init/resize/fonts)
+  private _heroSlotActive = false;
+  private _heroSlotCenterX = 0.72;
+  private _heroSlotCenterY = 0.5;
+  private _heroSlotWidth = 0.36;
+  private _heroSlotHeight = 0.42;
+
   private readonly sceneListeners = new Set<SceneChangeListener>();
 
   // Pre-allocated snapshot view updated in-place to prevent per-frame GC allocations
   private readonly snapshot: {
     scrollProgress: number;
+    heroProgress: number;
     scrollVelocity: number;
     dampedScrollVelocity: number;
     pointerX: number;
@@ -30,8 +39,14 @@ class StageBridgeImpl {
     jxWeight: number;
     fieldWeight: number;
     ambientIntensity: number;
+    heroSlotActive: boolean;
+    heroSlotCenterX: number;
+    heroSlotCenterY: number;
+    heroSlotWidth: number;
+    heroSlotHeight: number;
   } = {
     scrollProgress: 0,
+    heroProgress: 0,
     scrollVelocity: 0,
     dampedScrollVelocity: 0,
     pointerX: 0,
@@ -41,10 +56,16 @@ class StageBridgeImpl {
     jxWeight: 1,
     fieldWeight: 0.2,
     ambientIntensity: 1,
+    heroSlotActive: false,
+    heroSlotCenterX: 0.72,
+    heroSlotCenterY: 0.5,
+    heroSlotWidth: 0.36,
+    heroSlotHeight: 0.42,
   };
 
   get state(): ReadonlyStageState {
     this.snapshot.scrollProgress = this._scrollProgress;
+    this.snapshot.heroProgress = this._heroProgress;
     this.snapshot.scrollVelocity = this._scrollVelocity;
     this.snapshot.dampedScrollVelocity = this._dampedScrollVelocity;
     this.snapshot.pointerX = this._pointerX;
@@ -54,12 +75,21 @@ class StageBridgeImpl {
     this.snapshot.jxWeight = this._jxWeight;
     this.snapshot.fieldWeight = this._fieldWeight;
     this.snapshot.ambientIntensity = this._ambientIntensity;
+    this.snapshot.heroSlotActive = this._heroSlotActive;
+    this.snapshot.heroSlotCenterX = this._heroSlotCenterX;
+    this.snapshot.heroSlotCenterY = this._heroSlotCenterY;
+    this.snapshot.heroSlotWidth = this._heroSlotWidth;
+    this.snapshot.heroSlotHeight = this._heroSlotHeight;
     return this.snapshot;
   }
 
   setScroll(progress: number, velocity: number): void {
     this._scrollProgress = Math.min(1, Math.max(0, progress));
     this._scrollVelocity = velocity;
+  }
+
+  setHeroProgress(progress: number): void {
+    this._heroProgress = Math.min(1, Math.max(0, progress));
   }
 
   setPointer(normalizedX: number, normalizedY: number, active = true): void {
@@ -72,6 +102,24 @@ class StageBridgeImpl {
     this._targetPointerX = 0;
     this._targetPointerY = 0;
     this._pointerActive = false;
+  }
+
+  /**
+   * Stores normalized (0..1) viewport ratios for the Hero visual slot at scrollY = 0.
+   * Called strictly on init/resize/font-load to avoid per-frame DOM queries.
+   */
+  setHeroSlot(
+    active: boolean,
+    centerXRatio: number,
+    centerYRatio: number,
+    widthRatio: number,
+    heightRatio: number
+  ): void {
+    this._heroSlotActive = active;
+    this._heroSlotCenterX = centerXRatio;
+    this._heroSlotCenterY = centerYRatio;
+    this._heroSlotWidth = widthRatio;
+    this._heroSlotHeight = heightRatio;
   }
 
   setSceneWeights(jxWeight: number, fieldWeight: number, ambientIntensity = 1): void {
@@ -95,7 +143,7 @@ class StageBridgeImpl {
 
   tickDamping(deltaMs: number): void {
     const dt = Math.min(0.05, Math.max(0.001, deltaMs / 1000));
-    const pointerLerp = 1 - Math.exp(-7.5 * dt);
+    const pointerLerp = 1 - Math.exp(-7.0 * dt);
     const velocityLerp = 1 - Math.exp(-6.0 * dt);
 
     this._pointerX += (this._targetPointerX - this._pointerX) * pointerLerp;
@@ -106,6 +154,7 @@ class StageBridgeImpl {
 
   reset(): void {
     this._scrollProgress = 0;
+    this._heroProgress = 0;
     this._scrollVelocity = 0;
     this._dampedScrollVelocity = 0;
     this._targetPointerX = 0;
@@ -117,6 +166,7 @@ class StageBridgeImpl {
     this._jxWeight = 1;
     this._fieldWeight = 0.2;
     this._ambientIntensity = 1;
+    this._heroSlotActive = false;
   }
 }
 

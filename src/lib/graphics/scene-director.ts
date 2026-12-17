@@ -46,12 +46,12 @@ export class SceneDirector {
   }
 
   update(elapsedSec: number, deltaSec: number): ReadonlyStageState {
-    const rawProgress = stageBridge.state.scrollProgress;
+    const heroProgress = stageBridge.state.heroProgress;
 
-    // Transition smoothly from JX focal experiment (Hero) into Spatial Field + Ambient
-    const transitionOut = smoothstep(0.03, 0.24, rawProgress);
+    // Transition smoothly out of Hero 3D JX into Ambient + Spatial Field as user enters Company
+    const transitionOut = smoothstep(0.14, 0.88, heroProgress);
     const jxWeight = 1 - transitionOut;
-    const fieldWeight = 0.18 + transitionOut * 0.72;
+    const fieldWeight = 0.14 + transitionOut * 0.72;
     const ambientIntensity = 0.92 + transitionOut * 0.16;
 
     stageBridge.setSceneWeights(jxWeight, fieldWeight, ambientIntensity);

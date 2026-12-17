@@ -16,6 +16,8 @@ import type { ReadonlyStageState, StageContext, StageModule } from '../types';
 const SVG_CENTER_X = 180;
 const SVG_CENTER_Y = 110;
 const SVG_SCALE = 0.0112;
+const WORLD_BASE_WIDTH = 3.72;
+const WORLD_BASE_HEIGHT = 2.26;
 
 function toWorldX(svgX: number): number {
   return (svgX - SVG_CENTER_X) * SVG_SCALE;
@@ -72,7 +74,7 @@ function createRightChevronShape(): Shape {
 
 /**
  * Experiment 03A: Reusable procedural optical shader material with Fresnel rim,
- * cyan-to-violet gradient interpolation, and directional pointer sheen.
+ * cyan-to-violet gradient interpolation, bevel separation, and directional sheen.
  */
 export function createOpticalMaterial(strokeMix: number): ShaderMaterial {
   return new ShaderMaterial({
@@ -82,8 +84,8 @@ export function createOpticalMaterial(strokeMix: number): ShaderMaterial {
     depthWrite: true,
     uniforms: {
       uTime: { value: 0 },
-      uOpacity: { value: 0.96 },
-      uFresnelPower: { value: 2.35 },
+      uOpacity: { value: 0 },
+      uFresnelPower: { value: 2.2 },
       uStrokeMix: { value: strokeMix },
       uPointer: { value: new Vector2(0, 0) },
       uScrollProgress: { value: 0 },
@@ -93,13 +95,15 @@ export function createOpticalMaterial(strokeMix: number): ShaderMaterial {
 }
 
 /**
- * Experiment 02: Extruded & beveled 3D JX Sculpture.
+ * Primary Hero 3D JX Sculpture anchored cleanly to [data-hero-stage-slot].
  */
 export class JxScene implements StageModule {
   readonly id = 'jx';
 
   private context: StageContext | null = null;
   private root: Group | null = null;
+  private leftGroup: Group | null = null;
+  private rightGroup: Group | null = null;
   private leftGeometry: ExtrudeGeometry | null = null;
   private rightGeometry: ExtrudeGeometry | null = null;
   private leftEdges: EdgesGeometry | null = null;
@@ -109,23 +113,26 @@ export class JxScene implements StageModule {
   private leftEdgeMaterial: LineBasicMaterial | null = null;
   private rightEdgeMaterial: LineBasicMaterial | null = null;
 
-  private baseScale = 1;
-  private baseOffsetX = 1.25;
+  private worldVisibleWidth = 6.8;
+  private worldVisibleHeight = 3.99;
+  private fallbackScale = 0.9;
+  private fallbackOffsetX = 1.3;
+  private entranceProgress = 0;
   private readonly pointerScratch = new Vector2();
 
   init(context: StageContext): void {
     this.context = context;
     const { bevelSegments, tier } = context.tier;
-    const depth = 0.34;
-    const curveSegments = tier >= 2 ? 20 : 12;
+    const depth = 0.36;
+    const curveSegments = tier >= 2 ? 22 : 12;
 
     const extrudeSettings = {
       depth,
       bevelEnabled: true,
       bevelSegments,
       steps: 1,
-      bevelSize: 0.042,
-      bevelThickness: 0.052,
+      bevelSize: 0.044,
+      bevelThickness: 0.056,
       curveSegments,
     };
 
@@ -143,70 +150,116 @@ export class JxScene implements StageModule {
     const leftMesh = new Mesh(this.leftGeometry, this.leftMaterial);
     const rightMesh = new Mesh(this.rightGeometry, this.rightMaterial);
 
-    // Subtle crisp edge contours emphasizing machined bevel geometry
-    this.leftEdges = new EdgesGeometry(this.leftGeometry, 32);
-    this.rightEdges = new EdgesGeometry(this.rightGeometry, 32);
+    this.leftEdges = new EdgesGeometry(this.leftGeometry, 30);
+    this.rightEdges = new EdgesGeometry(this.rightGeometry, 30);
     this.leftEdgeMaterial = new LineBasicMaterial({
       color: 0x7dd3fc,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0,
     });
     this.rightEdgeMaterial = new LineBasicMaterial({
       color: 0xc4b5fd,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0,
     });
 
     const leftLines = new LineSegments(this.leftEdges, this.leftEdgeMaterial);
     const rightLines = new LineSegments(this.rightEdges, this.rightEdgeMaterial);
 
+    this.leftGroup = new Group();
+    this.leftGroup.add(leftMesh, leftLines);
+
+    this.rightGroup = new Group();
+    this.rightGroup.add(rightMesh, rightLines);
+
     this.root = new Group();
     this.root.name = 'JxSculptureRoot';
-    this.root.add(leftMesh, rightMesh, leftLines, rightLines);
+    this.root.add(this.leftGroup, this.rightGroup);
     context.scene.add(this.root);
+    this.entranceProgress = 0;
   }
 
   onResize(width: number, height: number): void {
     const aspect = width / Math.max(height, 1);
+    const camera = this.context?.camera;
+    const fovRad = ((camera?.fov ?? 42) * Math.PI) / 180;
+    const distance = camera?.position.z ?? 5.2;
+
+    this.worldVisibleHeight = 2 * distance * Math.tan(fovRad * 0.5);
+    this.worldVisibleWidth = this.worldVisibleHeight * aspect;
+
     if (aspect < 0.85) {
-      this.baseScale = 0.62;
-      this.baseOffsetX = 0;
+      this.fallbackScale = 0.58;
+      this.fallbackOffsetX = 0;
     } else if (aspect < 1.2) {
-      this.baseScale = 0.78;
-      this.baseOffsetX = 0.75;
+      this.fallbackScale = 0.74;
+      this.fallbackOffsetX = 0.7;
     } else {
-      this.baseScale = 0.92;
-      this.baseOffsetX = 1.35;
+      this.fallbackScale = 0.88;
+      this.fallbackOffsetX = 1.3;
     }
   }
 
-  update(state: ReadonlyStageState, elapsedSec: number): void {
+  update(state: ReadonlyStageState, elapsedSec: number, deltaSec: number): void {
     if (!this.root || !this.leftMaterial || !this.rightMaterial) return;
 
     const visible = state.jxWeight > 0.01;
     this.root.visible = visible;
     if (!visible) return;
 
+    // Smooth non-blocking entrance fade & settle
+    if (this.entranceProgress < 1) {
+      this.entranceProgress = Math.min(1, this.entranceProgress + deltaSec * 1.45);
+    }
+    const easedEntrance = 1 - Math.pow(1 - this.entranceProgress, 3);
+
     this.pointerScratch.set(state.pointerX, state.pointerY);
 
-    const idleFloatY = Math.sin(elapsedSec * 0.95) * 0.065;
-    const idleRotY = Math.sin(elapsedSec * 0.55) * 0.08;
-    const scrollRecede = (1 - state.jxWeight) * 2.4;
+    let targetX = this.fallbackOffsetX;
+    let targetY = 0;
+    let targetScale = this.fallbackScale;
+
+    if (state.heroSlotActive) {
+      targetX = (state.heroSlotCenterX - 0.5) * this.worldVisibleWidth;
+      targetY = (0.5 - state.heroSlotCenterY) * this.worldVisibleHeight;
+
+      const slotWorldW = state.heroSlotWidth * this.worldVisibleWidth;
+      const slotWorldH = state.heroSlotHeight * this.worldVisibleHeight;
+      const fitScale = Math.min(
+        (slotWorldW * 0.84) / WORLD_BASE_WIDTH,
+        (slotWorldH * 0.84) / WORLD_BASE_HEIGHT
+      );
+      targetScale = Math.min(0.98, Math.max(0.42, fitScale));
+    }
+
+    const heroScroll = state.heroProgress;
+    const idleFloatY = Math.sin(elapsedSec * 0.9) * 0.045;
+    const idleRotY = Math.sin(elapsedSec * 0.52) * 0.065;
+    const scrollLiftY = heroScroll * 1.35;
+    const scrollRecedeZ = heroScroll * 2.15 + (1 - easedEntrance) * 0.65;
 
     this.root.position.set(
-      this.baseOffsetX * state.jxWeight,
-      idleFloatY + (1 - state.jxWeight) * 0.45,
-      -scrollRecede
+      targetX,
+      targetY + idleFloatY + scrollLiftY - (1 - easedEntrance) * 0.14,
+      -scrollRecedeZ
     );
 
-    this.root.rotation.x = -state.pointerY * 0.24 + state.scrollProgress * 0.55;
-    this.root.rotation.y = -0.22 + state.pointerX * 0.34 + idleRotY + state.scrollProgress * 1.15;
-    this.root.rotation.z = state.pointerX * -0.05;
+    const pointerMul = this.context?.tier.isCoarsePointer ? 0.25 : 1.0;
+    this.root.rotation.x = -state.pointerY * 0.2 * pointerMul + heroScroll * 0.48;
+    this.root.rotation.y =
+      -0.2 + state.pointerX * 0.3 * pointerMul + idleRotY + heroScroll * 0.92;
+    this.root.rotation.z = state.pointerX * -0.04 * pointerMul;
 
-    const s = this.baseScale * (0.76 + 0.24 * state.jxWeight);
-    this.root.scale.set(s, s, s);
+    // Subtle differential Z depth between the two interlocking strokes
+    if (this.leftGroup && this.rightGroup) {
+      this.leftGroup.position.z = 0.025 + state.pointerX * -0.03 * pointerMul;
+      this.rightGroup.position.z = -0.025 + state.pointerX * 0.03 * pointerMul;
+    }
 
-    const opacity = state.jxWeight * 0.92;
+    const scale = targetScale * (0.9 + 0.1 * easedEntrance) * (0.82 + 0.18 * state.jxWeight);
+    this.root.scale.set(scale, scale, scale);
+
+    const opacity = state.jxWeight * easedEntrance * 0.96;
     this.leftMaterial.uniforms.uTime.value = elapsedSec;
     this.leftMaterial.uniforms.uOpacity.value = opacity;
     this.leftMaterial.uniforms.uPointer.value.copy(this.pointerScratch);
@@ -219,8 +272,8 @@ export class JxScene implements StageModule {
     this.rightMaterial.uniforms.uScrollProgress.value = state.scrollProgress;
     this.rightMaterial.uniforms.uScrollVelocity.value = state.dampedScrollVelocity;
 
-    if (this.leftEdgeMaterial) this.leftEdgeMaterial.opacity = 0.24 * state.jxWeight;
-    if (this.rightEdgeMaterial) this.rightEdgeMaterial.opacity = 0.24 * state.jxWeight;
+    if (this.leftEdgeMaterial) this.leftEdgeMaterial.opacity = 0.28 * state.jxWeight * easedEntrance;
+    if (this.rightEdgeMaterial) this.rightEdgeMaterial.opacity = 0.28 * state.jxWeight * easedEntrance;
   }
 
   dispose(): void {
@@ -237,6 +290,8 @@ export class JxScene implements StageModule {
     this.rightEdgeMaterial?.dispose();
 
     this.root = null;
+    this.leftGroup = null;
+    this.rightGroup = null;
     this.leftGeometry = null;
     this.rightGeometry = null;
     this.leftEdges = null;

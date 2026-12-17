@@ -17,6 +17,7 @@ interface ScrollEngineState {
   sectionHooks: SectionHooksHandle | null;
   stageManager: StageManager | null;
   globalScrollTrigger: ScrollTrigger | null;
+  heroScrollTrigger: ScrollTrigger | null;
   tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
@@ -36,6 +37,7 @@ const state: ScrollEngineState = {
   sectionHooks: null,
   stageManager: null,
   globalScrollTrigger: null,
+  heroScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
@@ -108,6 +110,8 @@ async function mountGraphicsStage(epoch: number): Promise<void> {
       state.stageManager = manager;
     }
   } catch {
+    delete document.documentElement.dataset.webglActive;
+    document.documentElement.dataset.webglFallback = 'true';
     canvas.dataset.webglState = 'fallback';
     canvas.style.display = 'none';
   }
@@ -118,6 +122,8 @@ function scheduleGraphicsStage(epoch: number): void {
   if (!canvas) return;
 
   if (prefersReducedMotion()) {
+    delete document.documentElement.dataset.webglActive;
+    document.documentElement.dataset.webglFallback = 'true';
     canvas.dataset.webglTier = '0';
     canvas.dataset.webglState = 'reduced-motion';
     canvas.style.display = 'none';
@@ -218,6 +224,11 @@ export function destroyScrollEngine(): void {
     state.globalScrollTrigger = null;
   }
 
+  if (state.heroScrollTrigger) {
+    state.heroScrollTrigger.kill();
+    state.heroScrollTrigger = null;
+  }
+
   if (state.sectionHooks) {
     state.sectionHooks.revert();
     state.sectionHooks = null;
@@ -263,6 +274,18 @@ export function initScrollEngine(): () => void {
         stageBridge.setScroll(self.progress, self.getVelocity() / 1000);
       },
     });
+
+    const heroEl = document.querySelector<HTMLElement>('[data-section="hero"]');
+    if (heroEl) {
+      state.heroScrollTrigger = ScrollTrigger.create({
+        trigger: heroEl,
+        start: 'top top',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          stageBridge.setHeroProgress(self.progress);
+        },
+      });
+    }
 
     if (!isCoarsePointer()) {
       const onPointerMove = (event: PointerEvent) => {
@@ -314,6 +337,7 @@ export function initScrollEngine(): () => void {
     void document.fonts.ready.then(() => {
       if (state.sectionHooks) {
         ScrollTrigger.refresh();
+        state.stageManager?.syncHeroSlot();
       }
     });
   }

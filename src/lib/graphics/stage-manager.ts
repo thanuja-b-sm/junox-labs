@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { detectGpuTier } from './gpu-tier';
 import { SceneDirector } from './scene-director';
+import { stageBridge } from './stage-bridge';
 import type { GpuTierAssessment } from './types';
 
 export interface StageManagerOptions {
@@ -109,6 +110,8 @@ export class StageManager {
       this.isDocumentHidden = document.hidden;
       this.measureAndResize();
 
+      document.documentElement.dataset.webglActive = 'true';
+      delete document.documentElement.dataset.webglFallback;
       this.canvas.dataset.webglTier = String(this.tier.tier);
       this.canvas.dataset.webglState = 'active';
       return true;
@@ -121,10 +124,33 @@ export class StageManager {
   }
 
   private enterFallback(reason: string): void {
+    delete document.documentElement.dataset.webglActive;
+    document.documentElement.dataset.webglFallback = 'true';
     this.canvas.dataset.webglTier = '0';
     this.canvas.dataset.webglState = 'fallback';
     this.canvas.style.display = 'none';
     this.onFallback?.(reason);
+  }
+
+  syncHeroSlot(): void {
+    if (this.isDisposed || this.width === 0 || this.height === 0) return;
+
+    const slot = document.querySelector<HTMLElement>('[data-hero-stage-slot]');
+    if (!slot) {
+      stageBridge.setHeroSlot(false, 0.72, 0.5, 0.36, 0.42);
+      return;
+    }
+
+    const rect = slot.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const docCenterY = rect.top + window.scrollY + rect.height * 0.5;
+    const centerXRatio = (rect.left + rect.width * 0.5) / this.width;
+    const centerYRatio = docCenterY / this.height;
+    const widthRatio = rect.width / this.width;
+    const heightRatio = rect.height / this.height;
+
+    stageBridge.setHeroSlot(true, centerXRatio, centerYRatio, widthRatio, heightRatio);
   }
 
   private measureAndResize(): void {
@@ -135,21 +161,21 @@ export class StageManager {
     const nextHeight = Math.max(1, parent?.clientHeight ?? window.innerHeight);
     const nextDpr = Math.min(window.devicePixelRatio || 1, this.tier.maxDpr);
 
-    if (nextWidth === this.width && nextHeight === this.height && nextDpr === this.dpr) {
-      return;
+    if (nextWidth !== this.width || nextHeight !== this.height || nextDpr !== this.dpr) {
+      this.width = nextWidth;
+      this.height = nextHeight;
+      this.dpr = nextDpr;
+
+      this.camera.aspect = nextWidth / nextHeight;
+      this.camera.updateProjectionMatrix();
+
+      this.renderer.setPixelRatio(nextDpr);
+      this.renderer.setSize(nextWidth, nextHeight, false);
+
+      this.director.onResize(nextWidth, nextHeight, nextDpr);
     }
 
-    this.width = nextWidth;
-    this.height = nextHeight;
-    this.dpr = nextDpr;
-
-    this.camera.aspect = nextWidth / nextHeight;
-    this.camera.updateProjectionMatrix();
-
-    this.renderer.setPixelRatio(nextDpr);
-    this.renderer.setSize(nextWidth, nextHeight, false);
-
-    this.director.onResize(nextWidth, nextHeight, nextDpr);
+    this.syncHeroSlot();
   }
 
   render(elapsedSec: number, deltaMs: number): void {
@@ -168,9 +194,9 @@ export class StageManager {
     const state = this.director.update(elapsedSec, deltaSec);
 
     // Subtle global camera drift linked to scroll & pointer
-    this.camera.position.x = state.pointerX * 0.14;
-    this.camera.position.y = -state.pointerY * 0.1 - state.scrollProgress * 0.25;
-    this.camera.lookAt(0, -state.scrollProgress * 0.15, 0);
+    this.camera.position.x = state.pointerX * 0.08;
+    this.camera.position.y = -state.pointerY * 0.06 - state.scrollProgress * 0.22;
+    this.camera.lookAt(0, -state.scrollProgress * 0.12, 0);
 
     this.renderer.render(this.scene, this.camera);
   }
@@ -193,6 +219,7 @@ export class StageManager {
     this.renderer = null;
     this.scene = null;
     this.camera = null;
+    delete document.documentElement.dataset.webglActive;
     delete this.canvas.dataset.webglState;
   }
 }

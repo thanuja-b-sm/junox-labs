@@ -15,7 +15,7 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
   ></div>
 
   <div
-    class="relative z-10 mx-auto my-auto grid w-full max-w-[var(--container-max)] items-center gap-5 px-5 pt-5 pb-3 sm:gap-10 sm:px-8 sm:pt-10 sm:pb-6 lg:grid-cols-[1.18fr_0.82fr] lg:gap-10 lg:py-10"
+    class="relative z-10 mx-auto my-auto grid w-full max-w-[var(--container-max)] items-center gap-6 px-5 pt-6 pb-4 sm:gap-10 sm:px-8 sm:pt-10 sm:pb-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12 lg:py-10"
   >
     <div class="space-y-4 sm:space-y-6 md:space-y-7" data-animate="hero-content">
       <div data-animate="hero-eyebrow">
@@ -32,7 +32,7 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
 
       <p
         data-animate="hero-desc"
-        class="prose-pretty max-w-[54ch] text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]"
+        class="prose-pretty max-w-[52ch] text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]"
       >
         An independent technology company exploring, engineering and building digital products, intelligent systems and new possibilities.
       </p>
@@ -61,11 +61,32 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
       </p>
     </div>
 
+    <!-- Dedicated Stage Anchor for the persistent WebGL 3D JX Sculpture (with SVG fallback) -->
     <div
-      data-animate="hero-visual"
-      class="mx-auto w-full max-w-[12.75rem] sm:max-w-[20rem] lg:max-w-none"
+      aria-hidden="true"
+      data-hero-stage-slot
+      class="relative mx-auto flex aspect-[4/3] w-full max-w-[14.5rem] items-center justify-center sm:max-w-[21rem] lg:max-w-[33rem]"
     >
-      <JxComposition />
+      <!-- Ambient spatial aura & architectural framing brackets behind/around 3D object -->
+      <div
+        data-hero-stage-frame
+        class="pointer-events-none absolute inset-0"
+      >
+        <div class="hero-jx-glow pointer-events-none absolute inset-[-10%] rounded-full"></div>
+        <svg viewBox="0 0 480 360" fill="none" class="h-full w-full">
+          <line x1="32" y1="180" x2="448" y2="180" stroke="rgba(166, 179, 201, 0.08)" stroke-dasharray="4 6" />
+          <line x1="240" y1="22" x2="240" y2="338" stroke="rgba(166, 179, 201, 0.07)" stroke-dasharray="4 6" />
+          <path d="M 40 60 L 40 34 L 66 34" stroke="rgba(124, 176, 255, 0.34)" stroke-width="1.2" />
+          <path d="M 414 34 L 440 34 L 440 60" stroke="rgba(168, 85, 247, 0.34)" stroke-width="1.2" />
+          <path d="M 40 300 L 40 326 L 66 326" stroke="rgba(34, 211, 238, 0.34)" stroke-width="1.2" />
+          <path d="M 414 326 L 440 326 L 440 300" stroke="rgba(168, 85, 247, 0.28)" stroke-width="1.2" />
+        </svg>
+      </div>
+
+      <!-- Progressive Fallback Emblem (shown only when WebGL is disabled/unavailable or reduced-motion) -->
+      <div data-hero-fallback class="hero-fallback-emblem relative z-10 h-full w-full">
+        <JxComposition />
+      </div>
     </div>
   </div>
 
@@ -92,4 +113,12 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
       class="hidden h-px flex-1 max-w-xs bg-gradient-to-r from-[var(--color-border-subtle)] to-transparent sm:block ml-6"
     ></span>
   </div>
+
+  <noscript>
+    <style>
+      .hero-fallback-emblem {
+        opacity: 1 !important;
+      }
+    </style>
+  </noscript>
 </section>

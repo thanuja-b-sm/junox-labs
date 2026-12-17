@@ -202,6 +202,21 @@
   filter: blur(28px);
 }
 
+/* Fallback emblem stays hidden while WebGL stage initializes/renders, showing cleanly on fallback/reduced-motion */
+.hero-fallback-emblem {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+html[data-webgl-fallback="true"] .hero-fallback-emblem {
+  opacity: 1;
+}
+
+html[data-webgl-active="true"] .hero-fallback-emblem {
+  display: none;
+}
+
 .hero-scroll-dot {
   @media (prefers-reduced-motion: no-preference) {
     animation: hero-scroll-pulse 2.2s ease-in-out infinite;
@@ -221,6 +236,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-fallback-emblem {
+    opacity: 1;
+    transition: none;
+  }
+
   .hero-jx-rig,
   .hero-jx-plane-back,
   .hero-jx-plane-mid,
