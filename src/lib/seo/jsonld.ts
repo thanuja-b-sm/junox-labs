@@ -7,7 +7,14 @@ export interface ProjectSchemaItem {
   tagline: string;
   domain: string;
   year: string;
+  isPlaceholder: boolean;
+  operatingSystem?: string;
   url?: string;
+}
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
 }
 
 export function buildOrganizationJsonLd() {
@@ -20,6 +27,16 @@ export function buildOrganizationJsonLd() {
     url: SITE_CONFIG.url,
     email: SITE_CONFIG.email,
     description: SITE_CONFIG.description,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_CONFIG.url}/apple-touch-icon.png`,
+      width: 180,
+      height: 180,
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: SITE_CONFIG.countryCode,
+    },
     founder: {
       '@type': 'Person',
       '@id': `${SITE_CONFIG.url}/#founder`,
@@ -45,6 +62,34 @@ export function buildWebsiteJsonLd() {
   };
 }
 
+export function buildWebPageJsonLd(
+  title: string,
+  description: string,
+  canonicalUrl: string,
+  imageUrl: string
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: title,
+    description,
+    isPartOf: {
+      '@id': `${SITE_CONFIG.url}/#website`,
+    },
+    about: {
+      '@id': `${SITE_CONFIG.url}/#organization`,
+    },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: imageUrl,
+      width: 1200,
+      height: 630,
+    },
+  };
+}
+
 export function buildFounderJsonLd() {
   return {
     '@context': 'https://schema.org',
@@ -55,6 +100,7 @@ export function buildFounderJsonLd() {
     worksFor: {
       '@id': `${SITE_CONFIG.url}/#organization`,
     },
+    sameAs: SITE_CONFIG.socials.map((item) => item.href),
     knowsAbout: [...FOUNDER_PROFILE.focusAreas],
   };
 }
@@ -67,17 +113,59 @@ export function buildProjectsItemListJsonLd(projects: readonly ProjectSchemaItem
     itemListElement: projects.map((project, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      item: {
-        '@type': 'SoftwareApplication',
-        name: project.title,
-        description: project.tagline,
-        applicationCategory: project.domain,
-        datePublished: project.year,
-        url: project.url ?? `${SITE_CONFIG.url}/#work`,
-        creator: {
-          '@id': `${SITE_CONFIG.url}/#organization`,
-        },
-      },
+      item: project.isPlaceholder
+        ? {
+            '@type': 'CreativeWork',
+            name: project.title,
+            description: project.tagline,
+            genre: project.domain,
+            datePublished: project.year,
+            url: `${SITE_CONFIG.url}/#work`,
+            creator: {
+              '@id': `${SITE_CONFIG.url}/#organization`,
+            },
+          }
+        : {
+            '@type': 'SoftwareApplication',
+            name: project.title,
+            description: project.tagline,
+            applicationCategory: project.domain,
+            operatingSystem: project.operatingSystem ?? 'Web, Cross-Platform',
+            datePublished: project.year,
+            url: project.url ?? `${SITE_CONFIG.url}/work/${project.slug}/`,
+            creator: {
+              '@id': `${SITE_CONFIG.url}/#organization`,
+            },
+          },
     })),
+  };
+}
+
+export function buildBreadcrumbJsonLd(items: readonly BreadcrumbItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
+export function buildProjectDetailJsonLd(project: ProjectSchemaItem, pageUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: project.title,
+    description: project.tagline,
+    applicationCategory: project.domain,
+    operatingSystem: project.operatingSystem ?? 'Web, Cross-Platform',
+    datePublished: project.year,
+    url: project.url ?? pageUrl,
+    creator: {
+      '@id': `${SITE_CONFIG.url}/#organization`,
+    },
   };
 }

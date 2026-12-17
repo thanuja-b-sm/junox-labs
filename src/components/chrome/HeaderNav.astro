@@ -1,12 +1,14 @@
 ---
 import jxMarkSvg from '@/assets/brand/jx-mark.svg';
 import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
+
+const hashPrefix = Astro.url.pathname === '/' ? '' : '/';
 ---
 
 <header class="sticky top-0 z-40 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)]/80 backdrop-blur-md">
   <div class="mx-auto flex max-w-[var(--container-max)] items-center justify-between gap-4 px-5 py-4 sm:px-8">
     <a
-      href="#hero"
+      href={`${hashPrefix}#hero`}
       class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--color-ink)] no-underline"
     >
       <span
@@ -24,7 +26,7 @@ import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
           NAV_LINKS.map((link) => (
             <li>
               <a
-                href={link.href}
+                href={`${hashPrefix}${link.href}`}
                 data-nav-link={link.id}
                 class="inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm text-[var(--color-ink-secondary)] no-underline transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-ink)] lg:px-3.5"
               >
@@ -38,7 +40,7 @@ import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
 
     <div class="flex items-center gap-2.5">
       <a
-        href="#contact"
+        href={`${hashPrefix}#contact`}
         class="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-4 py-1.5 text-xs font-mono uppercase tracking-wider text-[var(--color-ink)] no-underline transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-bright)]"
       >
         <span>Initiate</span>
@@ -72,7 +74,7 @@ import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
               NAV_LINKS.map((link) => (
                 <li>
                   <a
-                    href={link.href}
+                    href={`${hashPrefix}${link.href}`}
                     data-nav-link={link.id}
                     class="flex min-h-11 items-center rounded-lg px-3.5 text-sm text-[var(--color-ink-secondary)] no-underline transition-colors hover:bg-white/[0.05] hover:text-[var(--color-ink)]"
                   >

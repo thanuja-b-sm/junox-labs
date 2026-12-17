@@ -440,9 +440,17 @@ export function ProductPresentationOverlay({
                     <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
                       Links &amp; Resources
                     </h2>
-                    {linksAvailable && display.links ? (
+                    {linksAvailable || display.pageUrl ? (
                       <div className="flex flex-wrap gap-2.5">
-                        {display.links.live && (
+                        {display.pageUrl && (
+                          <a
+                            href={display.pageUrl}
+                            className="inline-flex min-h-10 items-center rounded-lg border border-white/[0.18] bg-white/[0.06] px-4 font-mono text-xs text-white transition-colors hover:border-[var(--color-accent-bright)]"
+                          >
+                            Dedicated Overview →
+                          </a>
+                        )}
+                        {display.links?.live && (
                           <a
                             href={display.links.live}
                             target="_blank"
@@ -452,7 +460,7 @@ export function ProductPresentationOverlay({
                             Live Demo ↗
                           </a>
                         )}
-                        {display.links.github && (
+                        {display.links?.github && (
                           <a
                             href={display.links.github}
                             target="_blank"
@@ -462,7 +470,7 @@ export function ProductPresentationOverlay({
                             GitHub Repository ↗
                           </a>
                         )}
-                        {display.links.docs && (
+                        {display.links?.docs && (
                           <a
                             href={display.links.docs}
                             target="_blank"

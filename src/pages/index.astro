@@ -19,6 +19,8 @@ const projectsForSchema = projects.map((entry) => ({
   tagline: entry.data.tagline,
   domain: entry.data.domainLabel,
   year: entry.data.year,
+  isPlaceholder: entry.data.isPlaceholder,
+  operatingSystem: entry.data.domain === 'desktop' ? 'Windows, macOS, Linux' : 'Web',
   url: entry.data.links?.live,
 }));
 ---

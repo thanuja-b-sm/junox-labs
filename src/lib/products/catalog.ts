@@ -36,6 +36,7 @@ export interface ProductRecord {
   visualAlt: string;
   accent: string;
   isPlaceholder: boolean;
+  pageUrl?: string;
   links?: ProductLinks;
 }
 
@@ -104,6 +105,11 @@ export const STATUS_DISPLAY: Record<ProductStatus, { label: string; toneClass: s
   },
 };
 
+export function isProjectIndexablePage(entry: CollectionEntry<'projects'>): boolean {
+  const bodyLength = entry.body?.trim().length ?? 0;
+  return !entry.data.isPlaceholder && bodyLength >= 120;
+}
+
 /**
  * Serializes Astro Content Collection project entries into plain JSON-safe
  * records so gallery, inspector dialog, and fallback views share one source of truth.
@@ -131,6 +137,7 @@ export function serializeProjects(entries: readonly CollectionEntry<'projects'>[
       visualAlt: entry.data.visualAlt,
       accent: entry.data.accent,
       isPlaceholder: entry.data.isPlaceholder,
+      pageUrl: isProjectIndexablePage(entry) ? `/work/${entry.data.slug}/` : undefined,
       links: entry.data.links ? { ...entry.data.links } : undefined,
     }));
 }

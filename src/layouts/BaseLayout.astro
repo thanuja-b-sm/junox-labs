@@ -9,6 +9,7 @@ import {
   buildFounderJsonLd,
   buildOrganizationJsonLd,
   buildProjectsItemListJsonLd,
+  buildWebPageJsonLd,
   buildWebsiteJsonLd,
   type ProjectSchemaItem,
 } from '@/lib/seo/jsonld';
@@ -16,21 +17,33 @@ import {
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
   projectsForSchema?: readonly ProjectSchemaItem[];
+  extraJsonLd?: readonly Record<string, unknown>[];
 }
 
 const {
   title = `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
   description = SITE_CONFIG.description,
+  ogImage = '/og-image.png',
+  ogImageAlt = 'Junox Labs — Independent Technology Company in Sri Lanka',
   projectsForSchema = [],
+  extraJsonLd = [],
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
+const ogImageUrl = new URL(ogImage, SITE_CONFIG.url).toString();
+const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ?? '';
+const bingSiteVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim() ?? '';
+
 const jsonLdGraph = [
   buildOrganizationJsonLd(),
   buildWebsiteJsonLd(),
+  buildWebPageJsonLd(title, description, canonicalUrl, ogImageUrl),
   buildFounderJsonLd(),
   ...(projectsForSchema.length > 0 ? [buildProjectsItemListJsonLd(projectsForSchema)] : []),
+  ...extraJsonLd,
 ];
 ---
 
@@ -48,6 +61,10 @@ const jsonLdGraph = [
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#07090e" />
+    {googleSiteVerification && (
+      <meta name="google-site-verification" content={googleSiteVerification} />
+    )}
+    {bingSiteVerification && <meta name="msvalidate.01" content={bingSiteVerification} />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -56,11 +73,18 @@ const jsonLdGraph = [
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={SITE_CONFIG.locale} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />

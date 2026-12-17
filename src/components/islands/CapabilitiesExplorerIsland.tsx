@@ -91,9 +91,6 @@ export function CapabilitiesExplorerIsland({ capabilities }: CapabilitiesExplore
 
   if (!activePillar) return null;
 
-  const activeTabId = `cap-tab-${activePillar.id}`;
-  const activePanelId = `cap-panel-${activePillar.id}`;
-
   return (
     <div
       className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
@@ -231,81 +228,92 @@ export function CapabilitiesExplorerIsland({ capabilities }: CapabilitiesExplore
           onSelectIndex={selectCapability}
         />
 
-        <div
-          ref={panelRef}
-          id={activePanelId}
-          role="tabpanel"
-          aria-labelledby={activeTabId}
-          tabIndex={0}
-          className="space-y-6 rounded-2xl border border-white/[0.09] bg-[#080c14]/90 p-5 focus-visible:ring-2 focus-visible:ring-[var(--color-accent-bright)] focus-visible:outline-none sm:p-7"
-        >
-          {/* Active Discipline Header */}
-          <div className="space-y-2 border-b border-white/[0.07] pb-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className="font-mono text-xs uppercase tracking-[0.14em]"
-                style={{ color: activePillar.accent }}
+        <div ref={panelRef}>
+          {capabilities.map((pillar, idx) => {
+            const isSelected = idx === activeIndex;
+            const tabId = `cap-tab-${pillar.id}`;
+            const panelId = `cap-panel-${pillar.id}`;
+
+            return (
+              <div
+                key={pillar.id}
+                id={panelId}
+                role="tabpanel"
+                aria-labelledby={tabId}
+                tabIndex={0}
+                hidden={!isSelected}
+                className="space-y-6 rounded-2xl border border-white/[0.09] bg-[#080c14]/90 p-5 focus-visible:ring-2 focus-visible:ring-[var(--color-accent-bright)] focus-visible:outline-none sm:p-7"
               >
-                Discipline {activePillar.indexCode}
-              </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
-                Junox Systems Architecture
-              </span>
-            </div>
+                {/* Active Discipline Header */}
+                <div className="space-y-2 border-b border-white/[0.07] pb-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="font-mono text-xs uppercase tracking-[0.14em]"
+                      style={{ color: pillar.accent }}
+                    >
+                      Discipline {pillar.indexCode}
+                    </span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
+                      Junox Systems Architecture
+                    </span>
+                  </div>
 
-            <h3 className="font-display text-2xl font-semibold text-white">
-              {activePillar.pillar}
-            </h3>
+                  <h3 className="font-display text-2xl font-semibold text-white">
+                    {pillar.pillar}
+                  </h3>
 
-            <p className="text-sm leading-relaxed text-[var(--color-ink-secondary)] lg:hidden">
-              {activePillar.summary}
-            </p>
+                  <p className="text-sm leading-relaxed text-[var(--color-ink-secondary)] lg:hidden">
+                    {pillar.summary}
+                  </p>
 
-            <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-              {activePillar.bridgeNote}
-            </p>
-          </div>
+                  <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                    {pillar.bridgeNote}
+                  </p>
+                </div>
 
-          {/* Domain Scope List (Structured 2-column ruled layout) */}
-          <div className="space-y-3">
-            <h4 className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--color-ink-muted)]">
-              Core Engineering Domains
-            </h4>
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-              {activePillar.domains.map((domain, dIdx) => (
-                <li
-                  key={domain}
-                  className="flex items-center gap-3 border-b border-white/[0.05] pb-2 text-sm text-[var(--color-ink)]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-[11px]"
-                    style={{ color: activePillar.accent }}
-                  >
-                    {String(dIdx + 1).padStart(2, '0')}
+                {/* Domain Scope List (Structured 2-column ruled layout) */}
+                <div className="space-y-3">
+                  <h4 className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--color-ink-muted)]">
+                    Core Engineering Domains
+                  </h4>
+                  <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                    {pillar.domains.map((domain, dIdx) => (
+                      <li
+                        key={domain}
+                        className="flex items-center gap-3 border-b border-white/[0.05] pb-2 text-sm text-[var(--color-ink)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-[11px]"
+                          style={{ color: pillar.accent }}
+                        >
+                          {String(dIdx + 1).padStart(2, '0')}
+                        </span>
+                        <span>{domain}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Technologies */}
+                <div className="flex flex-col gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+                    Stack
                   </span>
-                  <span>{domain}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Technologies */}
-          <div className="flex flex-col gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-              Stack
-            </span>
-            <ul className="flex flex-wrap gap-2">
-              {activePillar.technologies.map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded-md border border-white/[0.09] bg-[#0b111e] px-2.5 py-1 font-mono text-xs text-[var(--color-ink-secondary)]"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </div>
+                  <ul className="flex flex-wrap gap-2">
+                    {pillar.technologies.map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-md border border-white/[0.09] bg-[#0b111e] px-2.5 py-1 font-mono text-xs text-[var(--color-ink-secondary)]"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
