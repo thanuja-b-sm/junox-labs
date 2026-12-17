@@ -8,7 +8,7 @@ export const SITE_CONFIG = {
   name: 'Junox Labs',
   legalName: 'Junox Labs',
   url: 'https://junoxlabs.com',
-  email: 'hello@junoxlabs.com',
+  email: 'thanujasm61@gmail.com',
   tagline: 'Independent Technology & Applied Systems Engineering',
   description:
     'Junox Labs is an independent technology company founded by Thanuja Bandara, building software systems, web and desktop applications, AI/ML models, data analytics platforms, and experimental digital products.',
@@ -26,9 +26,12 @@ export const SITE_CONFIG = {
     'Research & Technology Exploration',
   ],
   socials: [
-    { label: 'GitHub', href: 'https://github.com/junox-labs', handle: '@junox-labs' },
-    { label: 'X / Twitter', href: 'https://x.com/junoxlabs', handle: '@junoxlabs' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/junox-labs', handle: 'junox-labs' },
+    { label: 'GitHub', href: 'https://github.com/thanuja-b-sm', handle: '@thanuja-b-sm' },
+    {
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/thanujabandara/',
+      handle: 'thanujabandara',
+    },
   ],
 } as const;
 
