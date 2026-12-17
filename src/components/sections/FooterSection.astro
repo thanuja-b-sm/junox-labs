@@ -1,76 +1,123 @@
 ---
+import jxMarkSvg from '@/assets/brand/jx-mark.svg';
+import { NewsletterIsland } from '@/components/islands/NewsletterIsland';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
 import { NAV_LINKS, SITE_CONFIG } from '@/data/site';
 
 const currentYear = new Date().getFullYear();
 ---
 
-<footer id="footer" data-section="footer" class="border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)]/50">
-  <div data-animate="reveal" class="mx-auto max-w-[var(--container-max)] px-5 py-14 sm:px-8">
-    <div class="grid gap-10 lg:grid-cols-12">
-      <div class="space-y-3 lg:col-span-5">
-        <p class="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]">
-          {SITE_CONFIG.name}
-        </p>
-        <p class="prose-pretty text-sm text-[var(--color-ink-secondary)]">
-          {SITE_CONFIG.tagline}. Founded by {SITE_CONFIG.founderName}.
-        </p>
-      </div>
+<footer
+  id="footer"
+  data-section="footer"
+  class="relative overflow-x-clip bg-gradient-to-b from-transparent via-[#05070c]/70 to-[#04060a]"
+>
+  <!-- Top Architectural Horizon Divider -->
+  <div class="mx-auto max-w-[var(--container-max)] px-5 sm:px-8">
+    <div
+      data-animate="rule"
+      aria-hidden="true"
+      class="h-px w-full bg-gradient-to-r from-transparent via-white/16 to-transparent"
+    />
+  </div>
 
-      <div class="lg:col-span-3">
-        <p class="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-          Navigation
-        </p>
-        <ul class="space-y-2 list-none m-0 p-0">
-          {
-            NAV_LINKS.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="text-sm text-[var(--color-ink-secondary)] no-underline transition-colors hover:text-[var(--color-ink)]"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+  <div class="mx-auto max-w-[var(--container-max)] px-5 pt-16 pb-10 sm:px-8 sm:pt-24 sm:pb-12">
+    <!-- Band 1: Closing Thesis & Integrated Newsletter Rail -->
+    <div class="grid gap-12 lg:grid-cols-12 lg:items-end">
+      <div data-animate="reveal" class="space-y-5 lg:col-span-6">
+        <SectionLabel index="07" label="Horizon" />
 
-      <div class="space-y-3 lg:col-span-4">
-        <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-          Newsletter Dispatch
-        </p>
-        <p class="text-sm text-[var(--color-ink-secondary)]">
-          Occasional notes on software releases, research prototypes, and engineering essays.
-        </p>
-        <form
-          aria-label="Newsletter subscription"
-          class="flex flex-col gap-2 sm:flex-row"
-        >
-          <label for="newsletter-email" class="visually-hidden">Email address</label>
-          <input
-            id="newsletter-email"
-            type="email"
-            name="email"
-            autocomplete="email"
-            inputmode="email"
-            placeholder="you@company.com"
-            required
-            class="min-h-11 flex-1 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-canvas)] px-3.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
-          />
-          <button
-            type="submit"
-            class="min-h-11 rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border-strong)] px-4 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
+        <h2 class="heading-balance max-w-lg text-[length:var(--text-display-md)] font-medium leading-[1.14] tracking-tight text-[var(--color-ink)]">
+          Research, engineering, and durable digital systems.
+        </h2>
+
+        <p class="max-w-md text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+          Independent technology company founded by {SITE_CONFIG.founderName}. Direct enquiries at{' '}
+          <a
+            href={`mailto:${SITE_CONFIG.email}`}
+            class="font-mono text-[var(--color-ink)] underline decoration-white/25 underline-offset-4 transition-colors hover:text-[var(--color-accent-bright)] hover:decoration-[var(--color-accent-bright)]"
           >
-            Subscribe
-          </button>
-        </form>
+            {SITE_CONFIG.email}
+          </a>
+        </p>
+      </div>
+
+      <div data-animate="reveal" class="lg:col-span-5 lg:col-start-8">
+        <NewsletterIsland client:idle directEmail={SITE_CONFIG.email} />
+
+        <noscript>
+          <p class="mt-3 text-xs text-[var(--color-ink-muted)]">
+            Dispatches can also be requested directly at{' '}
+            <a
+              href={`mailto:${SITE_CONFIG.email}?subject=Subscribe%20%E2%80%94%20Junox%20Labs%20Dispatches`}
+              class="font-mono text-[var(--color-ink-secondary)] underline underline-offset-4"
+            >
+              {SITE_CONFIG.email}
+            </a>.
+          </p>
+        </noscript>
       </div>
     </div>
 
-    <div class="mt-12 flex flex-col justify-between gap-4 border-t border-[var(--color-border-subtle)] pt-6 text-xs text-[var(--color-ink-muted)] sm:flex-row sm:items-center">
+    <!-- Band 2: Expressive Horizon Lockup & Concise Navigation -->
+    <div class="mt-16 space-y-8 sm:mt-20">
+      <div
+        data-animate="rule"
+        aria-hidden="true"
+        class="h-px w-full bg-gradient-to-r from-white/10 via-white/16 to-transparent"
+      />
+
+      <div
+        data-animate="reveal"
+        class="flex flex-col justify-between gap-8 md:flex-row md:items-center"
+      >
+        <a
+          href="#hero"
+          aria-label="Junox Labs — return to top"
+          class="group inline-flex w-fit items-center gap-3.5 no-underline"
+        >
+          <img
+            src={jxMarkSvg.src}
+            alt=""
+            width="44"
+            height="27"
+            class="h-6 w-auto opacity-90 transition-opacity duration-300 group-hover:opacity-100 sm:h-7"
+          />
+          <span class="font-[family-name:var(--font-display)] text-lg font-semibold uppercase tracking-[0.2em] text-[var(--color-ink)] transition-colors group-hover:text-white sm:text-xl">
+            {SITE_CONFIG.name}
+          </span>
+        </a>
+
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {
+            NAV_LINKS.map((link) => (
+              <a
+                href={link.href}
+                class="inline-flex min-h-10 items-center text-sm text-[var(--color-ink-secondary)] no-underline transition-colors hover:text-[var(--color-ink)]"
+              >
+                {link.label}
+              </a>
+            ))
+          }
+          <a
+            href="#hero"
+            class="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-ink-muted)] no-underline transition-colors hover:text-[var(--color-accent-bright)]"
+          >
+            <span>Top</span>
+            <span aria-hidden="true">↑</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Band 3: Grounding Legal & Channel Links -->
+    <div
+      data-animate="reveal"
+      class="mt-10 flex flex-col justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-[var(--color-ink-muted)] sm:flex-row sm:items-center"
+    >
       <p>&copy; {currentYear} {SITE_CONFIG.legalName}. All rights reserved.</p>
-      <ul class="flex flex-wrap gap-5 list-none m-0 p-0">
+
+      <ul class="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-2 p-0">
         {
           SITE_CONFIG.socials.map((social) => (
             <li>
@@ -78,7 +125,7 @@ const currentYear = new Date().getFullYear();
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--color-ink-secondary)] no-underline hover:text-[var(--color-ink)]"
+                class="inline-flex min-h-9 items-center text-[var(--color-ink-secondary)] no-underline transition-colors hover:text-[var(--color-ink)]"
               >
                 {social.label}
               </a>

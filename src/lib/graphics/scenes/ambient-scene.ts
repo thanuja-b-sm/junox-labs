@@ -35,6 +35,7 @@ export class AmbientScene implements StageModule {
         uCapabilitiesProgress: { value: 0 },
         uCapabilityFocus: { value: 0 },
         uCapabilityAccent: { value: new Vector3(0.024, 0.72, 0.94) },
+        uFooterProgress: { value: 0 },
       },
     });
 
@@ -73,6 +74,7 @@ export class AmbientScene implements StageModule {
       state.capabilityAccentG,
       state.capabilityAccentB
     );
+    this.material.uniforms.uFooterProgress.value = state.footerProgress;
   }
 
   dispose(): void {

@@ -82,6 +82,7 @@ export interface ReadonlyStageState {
   readonly contactSlotWidth: number;
   readonly contactSlotHeight: number;
   readonly contactSlotViewportHeight: number;
+  readonly footerProgress: number;
 }
 
 export interface StageContext {

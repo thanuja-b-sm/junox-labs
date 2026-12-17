@@ -65,6 +65,7 @@ export class SceneDirector {
     const founderProgress = stageBridge.state.founderProgress;
     const founderFocus = stageBridge.state.founderFocus;
     const contactProgress = stageBridge.state.contactProgress;
+    const footerProgress = stageBridge.state.footerProgress;
 
     // Transition smoothly out of Hero 3D JX into downstream stages through Contact & Footer
     const transitionOut = smoothstep(0.14, 0.88, heroProgress);
@@ -81,6 +82,7 @@ export class SceneDirector {
     const contactBand =
       smoothstep(0.04, 0.28, contactProgress) *
       (1 - smoothstep(0.82, 1.0, contactProgress) * 0.45);
+    const footerBand = smoothstep(0.02, 0.65, footerProgress);
 
     const jxWeight = 1 - transitionOut;
     const fieldWeight = Math.max(
@@ -92,7 +94,8 @@ export class SceneDirector {
         capabilitiesBand * 0.18 +
         capabilitiesFocus * 0.08 -
         founderBand * 0.62 -
-        contactBand * 0.24
+        contactBand * 0.24 -
+        footerBand * 0.28
     );
     const ambientIntensity =
       0.92 +
@@ -104,7 +107,8 @@ export class SceneDirector {
       capabilitiesFocus * 0.04 +
       founderBand * 0.04 +
       founderFocus * 0.04 +
-      contactBand * 0.05;
+      contactBand * 0.05 -
+      footerBand * 0.16;
 
     stageBridge.setSceneWeights(jxWeight, fieldWeight, ambientIntensity);
     const state = stageBridge.state;

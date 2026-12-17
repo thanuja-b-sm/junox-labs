@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly PUBLIC_WEB3FORMS_ACCESS_KEY?: string;
+  readonly PUBLIC_KIT_FORM_ID?: string;
+  readonly PUBLIC_NEWSLETTER_ENDPOINT?: string;
 }
 
 interface ImportMeta {

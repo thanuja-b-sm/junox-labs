@@ -11,6 +11,7 @@ uniform vec3 uWorkAccent;
 uniform float uCapabilitiesProgress;
 uniform float uCapabilityFocus;
 uniform vec3 uCapabilityAccent;
+uniform float uFooterProgress;
 
 varying vec2 vUv;
 
@@ -104,6 +105,12 @@ void main() {
   // Subtle vignette preserving high legibility behind DOM typography
   float vignette = smoothstep(1.35, 0.22, length(centered));
   color = mix(baseVoid * 0.88, color, vignette);
+
+  // Quiet horizon stillness at footer scroll termination
+  float footerSettle = smoothstep(0.0, 0.75, uFooterProgress);
+  float horizonBand = exp(-abs(vUv.y - 0.14) * 9.5) * footerSettle;
+  color = mix(color, baseVoid * 0.92, footerSettle * 0.42);
+  color += mix(cyanField, violetField, 0.45) * horizonBand * 0.045 * uIntensity;
 
   gl_FragColor = vec4(color, 0.88);
 }

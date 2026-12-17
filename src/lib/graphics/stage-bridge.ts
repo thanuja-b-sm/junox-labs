@@ -103,6 +103,7 @@ class StageBridgeImpl {
   private _contactAccentB = DEFAULT_WORK_ACCENT[2];
   private _contactActiveKeyIndex = 0;
   private _contactSlotActive = false;
+  private _footerProgress = 0;
   private _contactSlotCenterX = 0.5;
   private _contactSlotDocCenterY = 0;
   private _contactSlotWidth = 0.72;
@@ -176,6 +177,7 @@ class StageBridgeImpl {
     contactSlotWidth: number;
     contactSlotHeight: number;
     contactSlotViewportHeight: number;
+    footerProgress: number;
   } = {
     scrollProgress: 0,
     heroProgress: 0,
@@ -238,6 +240,7 @@ class StageBridgeImpl {
     contactSlotWidth: 0.72,
     contactSlotHeight: 0.42,
     contactSlotViewportHeight: 900,
+    footerProgress: 0,
   };
 
   get state(): ReadonlyStageState {
@@ -302,6 +305,7 @@ class StageBridgeImpl {
     this.snapshot.contactSlotWidth = this._contactSlotWidth;
     this.snapshot.contactSlotHeight = this._contactSlotHeight;
     this.snapshot.contactSlotViewportHeight = this._contactSlotViewportHeight;
+    this.snapshot.footerProgress = this._footerProgress;
     return this.snapshot;
   }
 
@@ -454,6 +458,10 @@ class StageBridgeImpl {
 
   setContactProgress(progress: number): void {
     this._contactProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setFooterProgress(progress: number): void {
+    this._footerProgress = Math.min(1, Math.max(0, progress));
   }
 
   setContactComposing(active: boolean): void {
@@ -614,6 +622,7 @@ class StageBridgeImpl {
     this._contactAccentB = DEFAULT_WORK_ACCENT[2];
     this._contactActiveKeyIndex = 0;
     this._contactSlotActive = false;
+    this._footerProgress = 0;
     this.contactPickHandler = null;
   }
 }

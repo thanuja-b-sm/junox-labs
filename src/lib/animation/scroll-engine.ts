@@ -24,6 +24,7 @@ interface ScrollEngineState {
   founderScrollTrigger: ScrollTrigger | null;
   founderStoryScrollTrigger: ScrollTrigger | null;
   contactScrollTrigger: ScrollTrigger | null;
+  footerScrollTrigger: ScrollTrigger | null;
   tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
@@ -50,6 +51,7 @@ const state: ScrollEngineState = {
   founderScrollTrigger: null,
   founderStoryScrollTrigger: null,
   contactScrollTrigger: null,
+  footerScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
@@ -282,6 +284,11 @@ export function destroyScrollEngine(): void {
     state.contactScrollTrigger = null;
   }
 
+  if (state.footerScrollTrigger) {
+    state.footerScrollTrigger.kill();
+    state.footerScrollTrigger = null;
+  }
+
   if (state.sectionHooks) {
     state.sectionHooks.revert();
     state.sectionHooks = null;
@@ -408,6 +415,18 @@ export function initScrollEngine(): () => void {
         end: 'bottom top',
         onUpdate: (self) => {
           stageBridge.setContactProgress(self.progress);
+        },
+      });
+    }
+
+    const footerEl = document.querySelector<HTMLElement>('[data-section="footer"]');
+    if (footerEl) {
+      state.footerScrollTrigger = ScrollTrigger.create({
+        trigger: footerEl,
+        start: 'top bottom',
+        end: 'bottom bottom',
+        onUpdate: (self) => {
+          stageBridge.setFooterProgress(self.progress);
         },
       });
     }

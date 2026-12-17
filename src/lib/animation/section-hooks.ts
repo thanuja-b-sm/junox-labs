@@ -204,7 +204,7 @@ export function initSectionHooks(): SectionHooksHandle {
         });
       }
 
-      if (section.dataset.section === 'company') {
+      if (section.dataset.section === 'company' || section.dataset.section === 'footer') {
         const rules = section.querySelectorAll<HTMLElement>('[data-animate="rule"]');
         if (rules.length > 0) {
           gsap.from(rules, {
@@ -217,13 +217,14 @@ export function initSectionHooks(): SectionHooksHandle {
             clearProps: 'transform',
             scrollTrigger: {
               trigger: section,
-              start: 'top 84%',
+              start: section.dataset.section === 'footer' ? 'top 96%' : 'top 84%',
               once: true,
             },
           });
         }
 
-        const disciplineRows = section.querySelectorAll<HTMLElement>('[data-discipline-row]');
+        if (section.dataset.section === 'company') {
+          const disciplineRows = section.querySelectorAll<HTMLElement>('[data-discipline-row]');
 
         disciplineRows.forEach((row, idx) => {
           ScrollTrigger.create({
@@ -237,11 +238,12 @@ export function initSectionHooks(): SectionHooksHandle {
           const onActivate = () => setActiveCompanyDiscipline(idx);
           row.addEventListener('mouseenter', onActivate, { passive: true });
           row.addEventListener('focusin', onActivate);
-          cleanups.push(() => {
-            row.removeEventListener('mouseenter', onActivate);
-            row.removeEventListener('focusin', onActivate);
+            cleanups.push(() => {
+              row.removeEventListener('mouseenter', onActivate);
+              row.removeEventListener('focusin', onActivate);
+            });
           });
-        });
+        }
       }
 
       if (section.dataset.section === 'founder') {
