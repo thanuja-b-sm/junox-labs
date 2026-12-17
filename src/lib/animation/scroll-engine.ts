@@ -23,6 +23,7 @@ interface ScrollEngineState {
   capabilitiesScrollTrigger: ScrollTrigger | null;
   founderScrollTrigger: ScrollTrigger | null;
   founderStoryScrollTrigger: ScrollTrigger | null;
+  contactScrollTrigger: ScrollTrigger | null;
   tickerCallback: ((time: number, deltaTime: number) => void) | null;
   reducedMotionQuery: MediaQueryList | null;
   onReducedMotionChange: (() => void) | null;
@@ -48,6 +49,7 @@ const state: ScrollEngineState = {
   capabilitiesScrollTrigger: null,
   founderScrollTrigger: null,
   founderStoryScrollTrigger: null,
+  contactScrollTrigger: null,
   tickerCallback: null,
   reducedMotionQuery: null,
   onReducedMotionChange: null,
@@ -196,6 +198,8 @@ export function refreshScrollTriggers(delayMs = 120): void {
   state.refreshTimer = window.setTimeout(() => {
     ScrollTrigger.refresh();
     state.stageManager?.syncCapabilitiesSlot();
+    state.stageManager?.syncFounderSlot();
+    state.stageManager?.syncContactSlot();
     state.refreshTimer = null;
   }, delayMs);
 }
@@ -205,6 +209,7 @@ export function syncStageSlots(): void {
   state.stageManager?.syncHeroSlot();
   state.stageManager?.syncCapabilitiesSlot();
   state.stageManager?.syncFounderSlot();
+  state.stageManager?.syncContactSlot();
 }
 
 export function destroyScrollEngine(): void {
@@ -270,6 +275,11 @@ export function destroyScrollEngine(): void {
   if (state.founderStoryScrollTrigger) {
     state.founderStoryScrollTrigger.kill();
     state.founderStoryScrollTrigger = null;
+  }
+
+  if (state.contactScrollTrigger) {
+    state.contactScrollTrigger.kill();
+    state.contactScrollTrigger = null;
   }
 
   if (state.sectionHooks) {
@@ -390,6 +400,18 @@ export function initScrollEngine(): () => void {
       }
     }
 
+    const contactEl = document.querySelector<HTMLElement>('[data-section="contact"]');
+    if (contactEl) {
+      state.contactScrollTrigger = ScrollTrigger.create({
+        trigger: contactEl,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          stageBridge.setContactProgress(self.progress);
+        },
+      });
+    }
+
     if (!isCoarsePointer()) {
       const onPointerMove = (event: PointerEvent) => {
         const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
@@ -443,6 +465,7 @@ export function initScrollEngine(): () => void {
         state.stageManager?.syncHeroSlot();
         state.stageManager?.syncCapabilitiesSlot();
         state.stageManager?.syncFounderSlot();
+        state.stageManager?.syncContactSlot();
       }
     });
   }

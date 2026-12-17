@@ -334,3 +334,14 @@ html[data-webgl-active="true"][data-founder-webgl-ready="true"] .founder-fallbac
     transition: none;
   }
 }
+
+/* Contact Command Desk: 2D tactile deck hidden when interactive 3D WebGL keyboard renders */
+html[data-webgl-active="true"] .contact-fallback-deck {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-fallback-deck {
+    display: block !important;
+  }
+}

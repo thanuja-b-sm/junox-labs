@@ -1,6 +1,12 @@
 import type { ActiveVisualScene, ReadonlyStageState } from './types';
 
 type SceneChangeListener = (scene: ActiveVisualScene) => void;
+export type ContactKeyListener = (
+  keyIndex: number,
+  kind: 'key' | 'typing' | 'send',
+  keyChar?: string
+) => void;
+export type ContactPickHandler = (ndcX: number, ndcY: number) => number;
 
 const DEFAULT_WORK_ACCENT: readonly [number, number, number] = [0.024, 0.72, 0.94];
 
@@ -86,7 +92,26 @@ class StageBridgeImpl {
   private _founderSlotHeightPx = 480;
   private _founderSlotViewportHeight = 900;
 
+  private _contactProgress = 0;
+  private _targetContactComposing = 0;
+  private _contactComposing = 0;
+  private _targetContactAccentR = DEFAULT_WORK_ACCENT[0];
+  private _targetContactAccentG = DEFAULT_WORK_ACCENT[1];
+  private _targetContactAccentB = DEFAULT_WORK_ACCENT[2];
+  private _contactAccentR = DEFAULT_WORK_ACCENT[0];
+  private _contactAccentG = DEFAULT_WORK_ACCENT[1];
+  private _contactAccentB = DEFAULT_WORK_ACCENT[2];
+  private _contactActiveKeyIndex = 0;
+  private _contactSlotActive = false;
+  private _contactSlotCenterX = 0.5;
+  private _contactSlotDocCenterY = 0;
+  private _contactSlotWidth = 0.72;
+  private _contactSlotHeight = 0.42;
+  private _contactSlotViewportHeight = 900;
+
   private readonly sceneListeners = new Set<SceneChangeListener>();
+  private readonly contactKeyListeners = new Set<ContactKeyListener>();
+  private contactPickHandler: ContactPickHandler | null = null;
 
   // Pre-allocated snapshot view updated in-place to prevent per-frame GC allocations
   private readonly snapshot: {
@@ -139,6 +164,18 @@ class StageBridgeImpl {
     founderSlotHeight: number;
     founderSlotHeightPx: number;
     founderSlotViewportHeight: number;
+    contactProgress: number;
+    contactComposing: number;
+    contactAccentR: number;
+    contactAccentG: number;
+    contactAccentB: number;
+    contactActiveKeyIndex: number;
+    contactSlotActive: boolean;
+    contactSlotCenterX: number;
+    contactSlotDocCenterY: number;
+    contactSlotWidth: number;
+    contactSlotHeight: number;
+    contactSlotViewportHeight: number;
   } = {
     scrollProgress: 0,
     heroProgress: 0,
@@ -189,6 +226,18 @@ class StageBridgeImpl {
     founderSlotHeight: 0.55,
     founderSlotHeightPx: 480,
     founderSlotViewportHeight: 900,
+    contactProgress: 0,
+    contactComposing: 0,
+    contactAccentR: DEFAULT_WORK_ACCENT[0],
+    contactAccentG: DEFAULT_WORK_ACCENT[1],
+    contactAccentB: DEFAULT_WORK_ACCENT[2],
+    contactActiveKeyIndex: 0,
+    contactSlotActive: false,
+    contactSlotCenterX: 0.5,
+    contactSlotDocCenterY: 0,
+    contactSlotWidth: 0.72,
+    contactSlotHeight: 0.42,
+    contactSlotViewportHeight: 900,
   };
 
   get state(): ReadonlyStageState {
@@ -241,6 +290,18 @@ class StageBridgeImpl {
     this.snapshot.founderSlotHeight = this._founderSlotHeight;
     this.snapshot.founderSlotHeightPx = this._founderSlotHeightPx;
     this.snapshot.founderSlotViewportHeight = this._founderSlotViewportHeight;
+    this.snapshot.contactProgress = this._contactProgress;
+    this.snapshot.contactComposing = this._contactComposing;
+    this.snapshot.contactAccentR = this._contactAccentR;
+    this.snapshot.contactAccentG = this._contactAccentG;
+    this.snapshot.contactAccentB = this._contactAccentB;
+    this.snapshot.contactActiveKeyIndex = this._contactActiveKeyIndex;
+    this.snapshot.contactSlotActive = this._contactSlotActive;
+    this.snapshot.contactSlotCenterX = this._contactSlotCenterX;
+    this.snapshot.contactSlotDocCenterY = this._contactSlotDocCenterY;
+    this.snapshot.contactSlotWidth = this._contactSlotWidth;
+    this.snapshot.contactSlotHeight = this._contactSlotHeight;
+    this.snapshot.contactSlotViewportHeight = this._contactSlotViewportHeight;
     return this.snapshot;
   }
 
@@ -250,6 +311,10 @@ class StageBridgeImpl {
     if (typeof scrollY === 'number') {
       this._scrollY = scrollY;
     }
+  }
+
+  setScrollY(scrollY: number): void {
+    this._scrollY = scrollY;
   }
 
   setHeroProgress(progress: number): void {
@@ -387,6 +452,62 @@ class StageBridgeImpl {
     this._founderSlotViewportHeight = viewportHeightPx;
   }
 
+  setContactProgress(progress: number): void {
+    this._contactProgress = Math.min(1, Math.max(0, progress));
+  }
+
+  setContactComposing(active: boolean): void {
+    this._targetContactComposing = active ? 1 : 0;
+  }
+
+  setContactSelection(activeKeyIndex: number, accentHex: string | null): void {
+    this._contactActiveKeyIndex = activeKeyIndex;
+    const [r, g, b] = parseHexColor(accentHex);
+    this._targetContactAccentR = r;
+    this._targetContactAccentG = g;
+    this._targetContactAccentB = b;
+  }
+
+  setContactSlot(
+    active: boolean,
+    centerXRatio: number,
+    docCenterYPx: number,
+    widthRatio: number,
+    heightRatio: number,
+    viewportHeightPx: number
+  ): void {
+    this._contactSlotActive = active;
+    this._contactSlotCenterX = centerXRatio;
+    this._contactSlotDocCenterY = docCenterYPx;
+    this._contactSlotWidth = widthRatio;
+    this._contactSlotHeight = heightRatio;
+    this._contactSlotViewportHeight = viewportHeightPx;
+  }
+
+  triggerContactImpulse(
+    keyIndex: number,
+    kind: 'key' | 'typing' | 'send' = 'key',
+    keyChar?: string
+  ): void {
+    this.contactKeyListeners.forEach((listener) => listener(keyIndex, kind, keyChar));
+  }
+
+  onContactImpulse(listener: ContactKeyListener): () => void {
+    this.contactKeyListeners.add(listener);
+    return () => {
+      this.contactKeyListeners.delete(listener);
+    };
+  }
+
+  setContactPickHandler(handler: ContactPickHandler | null): void {
+    this.contactPickHandler = handler;
+  }
+
+  pickContactKeyAtNdc(ndcX: number, ndcY: number): number {
+    if (!this.contactPickHandler) return -1;
+    return this.contactPickHandler(ndcX, ndcY);
+  }
+
   setSceneWeights(jxWeight: number, fieldWeight: number, ambientIntensity = 1): void {
     this._jxWeight = Math.min(1, Math.max(0, jxWeight));
     this._fieldWeight = Math.min(1, Math.max(0, fieldWeight));
@@ -429,6 +550,10 @@ class StageBridgeImpl {
     this._capabilityAccentB += (this._targetCapabilityAccentB - this._capabilityAccentB) * workLerp;
     this._founderFocus += (this._targetFounderFocus - this._founderFocus) * workLerp;
     this._founderChapter += (this._targetFounderChapter - this._founderChapter) * biasLerp;
+    this._contactComposing += (this._targetContactComposing - this._contactComposing) * workLerp;
+    this._contactAccentR += (this._targetContactAccentR - this._contactAccentR) * workLerp;
+    this._contactAccentG += (this._targetContactAccentG - this._contactAccentG) * workLerp;
+    this._contactAccentB += (this._targetContactAccentB - this._contactAccentB) * workLerp;
   }
 
   reset(): void {
@@ -478,6 +603,18 @@ class StageBridgeImpl {
     this._scrollY = 0;
     this._capSlotActive = false;
     this._founderSlotActive = false;
+    this._contactProgress = 0;
+    this._targetContactComposing = 0;
+    this._contactComposing = 0;
+    this._targetContactAccentR = DEFAULT_WORK_ACCENT[0];
+    this._targetContactAccentG = DEFAULT_WORK_ACCENT[1];
+    this._targetContactAccentB = DEFAULT_WORK_ACCENT[2];
+    this._contactAccentR = DEFAULT_WORK_ACCENT[0];
+    this._contactAccentG = DEFAULT_WORK_ACCENT[1];
+    this._contactAccentB = DEFAULT_WORK_ACCENT[2];
+    this._contactActiveKeyIndex = 0;
+    this._contactSlotActive = false;
+    this.contactPickHandler = null;
   }
 }
 

@@ -102,9 +102,15 @@ export class StageManager {
       document.addEventListener('visibilitychange', this.handleVisibilityChange);
       window.addEventListener('resize', this.handleWindowResize, { passive: true });
 
-      if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+      if (typeof ResizeObserver !== 'undefined') {
         this.resizeObserver = new ResizeObserver(this.handleWindowResize);
-        this.resizeObserver.observe(this.canvas.parentElement);
+        if (this.canvas.parentElement) {
+          this.resizeObserver.observe(this.canvas.parentElement);
+        }
+        const mainEl = document.querySelector('main');
+        if (mainEl) {
+          this.resizeObserver.observe(mainEl);
+        }
       }
 
       this.isDocumentHidden = document.hidden;
@@ -214,6 +220,33 @@ export class StageManager {
     );
   }
 
+  syncContactSlot(): void {
+    if (this.isDisposed || this.width === 0 || this.height === 0) return;
+
+    const slot = document.querySelector<HTMLElement>('[data-contact-stage-slot]');
+    if (!slot) {
+      stageBridge.setContactSlot(false, 0.5, 0, 0.72, 0.42, this.height);
+      return;
+    }
+
+    const rect = slot.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const docCenterY = rect.top + window.scrollY + rect.height * 0.5;
+    const centerXRatio = (rect.left + rect.width * 0.5) / this.width;
+    const widthRatio = rect.width / this.width;
+    const heightRatio = rect.height / this.height;
+
+    stageBridge.setContactSlot(
+      true,
+      centerXRatio,
+      docCenterY,
+      widthRatio,
+      heightRatio,
+      this.height
+    );
+  }
+
   private measureAndResize(): void {
     if (this.isDisposed || !this.renderer || !this.camera) return;
 
@@ -239,6 +272,7 @@ export class StageManager {
     this.syncHeroSlot();
     this.syncCapabilitiesSlot();
     this.syncFounderSlot();
+    this.syncContactSlot();
   }
 
   render(elapsedSec: number, deltaMs: number): void {
@@ -253,6 +287,7 @@ export class StageManager {
       return;
     }
 
+    stageBridge.setScrollY(window.scrollY);
     const deltaSec = Math.min(0.05, Math.max(0.001, deltaMs / 1000));
     const state = this.director.update(elapsedSec, deltaSec);
 

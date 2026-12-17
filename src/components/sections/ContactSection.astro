@@ -1,63 +1,35 @@
 ---
+import { KeyboardContactIsland } from '@/components/islands/KeyboardContactIsland';
 import SectionLabel from '@/components/ui/SectionLabel.astro';
-import { CONTACT_SHORTCUTS, CONTACT_TRACKS } from '@/data/contact-commands';
 import { SITE_CONFIG } from '@/data/site';
 ---
 
-<section id="contact" data-section="contact" class="border-t border-[var(--color-border-subtle)]">
-  <div class="section-shell space-y-10">
-    <div data-animate="reveal" class="space-y-4">
-      <SectionLabel index="06" label="Interactive Contact" />
-      <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
-        Start a technical conversation.
+<section
+  id="contact"
+  data-section="contact"
+  class="contact-section relative overflow-x-clip"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none mx-auto h-px w-full max-w-[var(--container-max)] bg-gradient-to-r from-transparent via-[var(--color-border-subtle)] to-transparent"
+  />
+
+  <div class="section-shell space-y-4">
+    <div data-animate="reveal" class="space-y-3 text-center">
+      <div class="flex justify-center">
+        <SectionLabel index="06" label="Contact" />
+      </div>
+      <h2 class="heading-balance mx-auto max-w-xl text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
+        Start a conversation.
       </h2>
-      <p class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]">
-        Static Phase 1 shell for the Raycast-inspired keyboard command contact experience. Interactive keybindings, live track selection, and form submission mount here in Phase 3.
-      </p>
     </div>
 
-    <div data-animate="reveal" class="grid gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid-cols-2">
-      <div class="space-y-4">
-        <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-          Inquiry Tracks
-        </p>
-        <ul class="grid gap-3 sm:grid-cols-2 list-none m-0 p-0">
-          {
-            CONTACT_TRACKS.map((track) => (
-              <li class="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-3.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-medium text-[var(--color-ink)]">{track.label}</span>
-                  <kbd class="rounded border border-[var(--color-border-strong)] bg-[var(--color-canvas)] px-2 py-0.5 font-mono text-xs text-[var(--color-accent-bright)]">
-                    {track.key}
-                  </kbd>
-                </div>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <KeyboardContactIsland client:idle directEmail={SITE_CONFIG.email} />
 
-      <div class="flex flex-col justify-between gap-6 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-canvas)]/60 p-5">
-        <div class="space-y-3">
-          <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-            Command Shortcuts
-          </p>
-          <ul class="flex flex-wrap gap-2 list-none m-0 p-0">
-            {
-              CONTACT_SHORTCUTS.map((shortcut) => (
-                <li class="inline-flex items-center gap-2 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs text-[var(--color-ink-secondary)]">
-                  <kbd class="rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--color-ink)]">
-                    {shortcut.keyLabel}
-                  </kbd>
-                  <span>{shortcut.description}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
+    <noscript>
+      <div class="mx-auto max-w-xl rounded-xl border border-[var(--color-border-subtle)] bg-[#080c14] p-6 text-center">
         <p class="text-sm text-[var(--color-ink-secondary)]">
-          Direct channel:{' '}
+          Write directly to{' '}
           <a
             href={`mailto:${SITE_CONFIG.email}`}
             class="font-mono text-[var(--color-accent-bright)] underline underline-offset-4"
@@ -66,6 +38,6 @@ import { SITE_CONFIG } from '@/data/site';
           </a>
         </p>
       </div>
-    </div>
+    </noscript>
   </div>
 </section>

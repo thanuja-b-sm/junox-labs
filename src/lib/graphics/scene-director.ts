@@ -1,5 +1,6 @@
 import { AmbientScene } from './scenes/ambient-scene';
 import { CapabilitiesTopologyScene } from './scenes/capabilities-topology';
+import { ContactScene } from './scenes/contact-scene';
 import { FounderScene } from './scenes/founder-scene';
 import { JxScene } from './scenes/jx-scene';
 import { SpatialFieldScene } from './scenes/spatial-field';
@@ -28,7 +29,8 @@ export class SceneDirector {
         new SpatialFieldScene(),
         new JxScene(),
         new CapabilitiesTopologyScene(),
-        new FounderScene()
+        new FounderScene(),
+        new ContactScene()
       );
     }
   }
@@ -62,8 +64,9 @@ export class SceneDirector {
     const capabilitiesFocus = stageBridge.state.capabilitiesFocus;
     const founderProgress = stageBridge.state.founderProgress;
     const founderFocus = stageBridge.state.founderFocus;
+    const contactProgress = stageBridge.state.contactProgress;
 
-    // Transition smoothly out of Hero 3D JX into Spatial Field + Ambient across Company, Work, Capabilities & Founder
+    // Transition smoothly out of Hero 3D JX into downstream stages through Contact & Footer
     const transitionOut = smoothstep(0.14, 0.88, heroProgress);
     const companyFocus =
       smoothstep(0.0, 0.35, companyProgress) * (1 - smoothstep(0.75, 1.0, companyProgress) * 0.25);
@@ -75,6 +78,9 @@ export class SceneDirector {
     const founderBand =
       smoothstep(0.04, 0.26, founderProgress) *
       (1 - smoothstep(0.8, 1.0, founderProgress) * 0.35);
+    const contactBand =
+      smoothstep(0.04, 0.28, contactProgress) *
+      (1 - smoothstep(0.82, 1.0, contactProgress) * 0.45);
 
     const jxWeight = 1 - transitionOut;
     const fieldWeight = Math.max(
@@ -85,7 +91,8 @@ export class SceneDirector {
         workBand * 0.12 +
         capabilitiesBand * 0.18 +
         capabilitiesFocus * 0.08 -
-        founderBand * 0.62
+        founderBand * 0.62 -
+        contactBand * 0.24
     );
     const ambientIntensity =
       0.92 +
@@ -96,7 +103,8 @@ export class SceneDirector {
       capabilitiesBand * 0.06 +
       capabilitiesFocus * 0.04 +
       founderBand * 0.04 +
-      founderFocus * 0.04;
+      founderFocus * 0.04 +
+      contactBand * 0.05;
 
     stageBridge.setSceneWeights(jxWeight, fieldWeight, ambientIntensity);
     const state = stageBridge.state;

@@ -70,6 +70,18 @@ export interface ReadonlyStageState {
   readonly founderSlotHeight: number;
   readonly founderSlotHeightPx: number;
   readonly founderSlotViewportHeight: number;
+  readonly contactProgress: number;
+  readonly contactComposing: number;
+  readonly contactAccentR: number;
+  readonly contactAccentG: number;
+  readonly contactAccentB: number;
+  readonly contactActiveKeyIndex: number;
+  readonly contactSlotActive: boolean;
+  readonly contactSlotCenterX: number;
+  readonly contactSlotDocCenterY: number;
+  readonly contactSlotWidth: number;
+  readonly contactSlotHeight: number;
+  readonly contactSlotViewportHeight: number;
 }
 
 export interface StageContext {
