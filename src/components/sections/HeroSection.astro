@@ -4,9 +4,9 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
 import { SITE_CONFIG } from '@/data/site';
 ---
 
-<section id="hero" class="relative flex min-h-[calc(100dvh-4.5rem)] items-center">
+<section id="hero" data-section="hero" class="relative flex min-h-[calc(100dvh-4.5rem)] items-center">
   <div class="section-shell grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
-    <div class="space-y-6">
+    <div class="space-y-6" data-animate="hero-content">
       <SectionLabel index="01" label="Independent Technology Company" />
 
       <h1
@@ -37,6 +37,7 @@ import { SITE_CONFIG } from '@/data/site';
 
     <aside
       aria-label="Core technology disciplines"
+      data-animate="hero-panel"
       class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/90 p-6 backdrop-blur-sm"
     >
       <p class="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">

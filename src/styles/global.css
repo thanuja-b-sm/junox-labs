@@ -45,9 +45,15 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     color-scheme: dark;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -134,4 +140,13 @@
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
   padding-block: var(--spacing-section-y);
+}
+
+[data-section] {
+  scroll-margin-top: 4.5rem;
+}
+
+[data-nav-link][data-active="true"] {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-ink);
 }

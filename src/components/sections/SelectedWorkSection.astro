@@ -11,9 +11,9 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<section id="work" class="border-t border-[var(--color-border-subtle)]">
+<section id="work" data-section="work" class="border-t border-[var(--color-border-subtle)]">
   <div class="section-shell space-y-12">
-    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div data-animate="reveal" class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div class="space-y-4">
         <SectionLabel index="03" label="Selected Work & Product Gallery" />
         <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
@@ -25,13 +25,13 @@ const { projects } = Astro.props;
       </p>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div data-animate-group class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {
         projects.map((entry) => {
           const { title, tagline, domainLabel, status, year, stack, visual, visualAlt, summary } =
             entry.data;
           return (
-            <article class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)]">
+            <article data-animate="stagger" class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-border-strong)]">
               <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]">
                 <Image
                   src={visual}

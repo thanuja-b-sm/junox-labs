@@ -4,9 +4,9 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
 import { FOUNDER_PROFILE } from '@/data/founder';
 ---
 
-<section id="founder" class="border-t border-[var(--color-border-subtle)]">
+<section id="founder" data-section="founder" class="border-t border-[var(--color-border-subtle)]">
   <div class="section-shell grid gap-10 lg:grid-cols-12 lg:items-center">
-    <div class="space-y-4 lg:col-span-5">
+    <div data-animate="reveal" class="space-y-4 lg:col-span-5">
       <SectionLabel index="05" label="Founder" />
       <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
         {FOUNDER_PROFILE.name}
@@ -16,7 +16,7 @@ import { FOUNDER_PROFILE } from '@/data/founder';
       </p>
     </div>
 
-    <div class="space-y-5 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 sm:p-8 lg:col-span-7">
+    <div data-animate="reveal" class="space-y-5 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 sm:p-8 lg:col-span-7">
       <p class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink)]">
         {FOUNDER_PROFILE.summary}
       </p>

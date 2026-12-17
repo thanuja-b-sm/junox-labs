@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import 'lenis/dist/lenis.css';
 import HeaderNav from '@/components/chrome/HeaderNav.astro';
 import FooterSection from '@/components/sections/FooterSection.astro';
 import { SITE_CONFIG } from '@/data/site';
@@ -74,5 +75,23 @@ const jsonLdGraph = [
       </main>
       <FooterSection />
     </div>
+
+    <script>
+      import { destroyScrollEngine, initScrollEngine } from '@/lib/animation/scroll-engine';
+
+      let cleanup = initScrollEngine();
+
+      document.addEventListener('astro:before-swap', () => {
+        cleanup();
+      });
+
+      document.addEventListener('astro:after-swap', () => {
+        cleanup = initScrollEngine();
+      });
+
+      window.addEventListener('pagehide', () => {
+        destroyScrollEngine();
+      });
+    </script>
   </body>
 </html>

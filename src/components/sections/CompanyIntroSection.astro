@@ -2,9 +2,9 @@
 import SectionLabel from '@/components/ui/SectionLabel.astro';
 ---
 
-<section id="company" class="border-t border-[var(--color-border-subtle)]">
+<section id="company" data-section="company" class="border-t border-[var(--color-border-subtle)]">
   <div class="section-shell grid gap-12 lg:grid-cols-12 lg:items-start">
-    <div class="space-y-5 lg:col-span-5">
+    <div class="space-y-5 lg:col-span-5" data-animate="reveal">
       <SectionLabel index="02" label="Company" />
       <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
         Broad technical capability unified under one laboratory.
@@ -12,17 +12,17 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
     </div>
 
     <div class="space-y-6 lg:col-span-7">
-      <p class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]">
+      <p data-animate="reveal" class="prose-pretty text-[length:var(--text-body-lg)] text-[var(--color-ink-secondary)]">
         Junox Labs builds production systems and exploratory software across multiple computing disciplines. Rather than splitting engineering, intelligence, and design into disconnected silos, each project blends systems architecture with applied research.
       </p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
+      <div class="grid gap-4 sm:grid-cols-2" data-animate-group>
+        <div data-animate="stagger" class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
           <h3 class="text-base font-semibold text-[var(--color-ink)]">Production Engineering</h3>
           <p class="mt-2 text-sm text-[var(--color-ink-secondary)]">
             Resilient software, web platforms, and native-grade desktop applications engineered for measurable speed and maintainability.
           </p>
         </div>
-        <div class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
+        <div data-animate="stagger" class="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
           <h3 class="text-base font-semibold text-[var(--color-ink)]">Applied Intelligence &amp; R&amp;D</h3>
           <p class="mt-2 text-sm text-[var(--color-ink-secondary)]">
             Machine learning pipelines, analytical computing, and experimental digital products that turn complex data into durable tools.

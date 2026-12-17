@@ -4,9 +4,9 @@ import { CONTACT_SHORTCUTS, CONTACT_TRACKS } from '@/data/contact-commands';
 import { SITE_CONFIG } from '@/data/site';
 ---
 
-<section id="contact" class="border-t border-[var(--color-border-subtle)]">
+<section id="contact" data-section="contact" class="border-t border-[var(--color-border-subtle)]">
   <div class="section-shell space-y-10">
-    <div class="space-y-4">
+    <div data-animate="reveal" class="space-y-4">
       <SectionLabel index="06" label="Interactive Contact" />
       <h2 class="heading-balance text-[length:var(--text-display-lg)] font-semibold text-[var(--color-ink)]">
         Start a technical conversation.
@@ -16,7 +16,7 @@ import { SITE_CONFIG } from '@/data/site';
       </p>
     </div>
 
-    <div class="grid gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid-cols-2">
+    <div data-animate="reveal" class="grid gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid-cols-2">
       <div class="space-y-4">
         <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
           Inquiry Tracks

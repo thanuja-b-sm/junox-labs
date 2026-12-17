@@ -1,0 +1,149 @@
+import {
+  createRevealAnimation,
+  gsap,
+  MOTION_MEDIA_QUERIES,
+  registerGsapPlugins,
+  ScrollTrigger,
+} from './gsap-setup';
+
+export type SectionKey =
+  | 'hero'
+  | 'company'
+  | 'work'
+  | 'capabilities'
+  | 'founder'
+  | 'contact'
+  | 'footer';
+
+export const SECTION_ORDER: readonly SectionKey[] = [
+  'hero',
+  'company',
+  'work',
+  'capabilities',
+  'founder',
+  'contact',
+  'footer',
+] as const;
+
+export interface SectionHooksHandle {
+  revert: () => void;
+}
+
+function updateActiveNavLink(activeId: string): void {
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+  navLinks.forEach((link) => {
+    const isMatch = link.dataset.navLink === activeId;
+    if (isMatch) {
+      link.setAttribute('aria-current', 'location');
+      link.dataset.active = 'true';
+    } else {
+      link.removeAttribute('aria-current');
+      delete link.dataset.active;
+    }
+  });
+}
+
+/**
+ * Registers animation hooks across all seven sections using gsap.matchMedia()
+ * so desktop, mobile, and reduced-motion states clean up deterministically.
+ */
+export function initSectionHooks(): SectionHooksHandle {
+  registerGsapPlugins();
+
+  const mm = gsap.matchMedia();
+
+  // Subtle progress tracking + active nav state across all viewports
+  mm.add('all', () => {
+    const sections = gsap.utils.toArray<HTMLElement>('[data-section]');
+
+    sections.forEach((section) => {
+      const sectionId = section.dataset.section;
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 52%',
+        end: 'bottom 52%',
+        onEnter: () => {
+          if (sectionId) updateActiveNavLink(sectionId);
+        },
+        onEnterBack: () => {
+          if (sectionId) updateActiveNavLink(sectionId);
+        },
+        onUpdate: (self) => {
+          section.style.setProperty('--section-progress', self.progress.toFixed(4));
+        },
+      });
+    });
+  });
+
+  // Desktop & tablet subtle demonstration reveals (final choreography deferred)
+  mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    const heroPanel = document.querySelector<HTMLElement>('[data-animate="hero-panel"]');
+    if (heroPanel) {
+      gsap.from(heroPanel, {
+        y: 14,
+        duration: 0.7,
+        delay: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      });
+    }
+
+    const sections = gsap.utils.toArray<HTMLElement>('[data-section]');
+    sections.forEach((section) => {
+      if (section.dataset.section === 'hero') return;
+
+      const triggerStart = section.dataset.section === 'footer' ? 'top 96%' : 'top 88%';
+      const revealItems = section.querySelectorAll<HTMLElement>('[data-animate="reveal"]');
+      if (revealItems.length > 0) {
+        createRevealAnimation(revealItems, section, {
+          y: 16,
+          duration: 0.65,
+          stagger: 0.06,
+          start: triggerStart,
+        });
+      }
+
+      const staggerGroup = section.querySelector<HTMLElement>('[data-animate-group]');
+      const staggerItems = section.querySelectorAll<HTMLElement>('[data-animate="stagger"]');
+      if (staggerGroup && staggerItems.length > 0) {
+        createRevealAnimation(staggerItems, staggerGroup, {
+          y: 20,
+          duration: 0.6,
+          stagger: 0.07,
+          start: 'top 88%',
+        });
+      }
+    });
+  });
+
+  // Mobile: lighter vertical motion, no stagger queues or heavy travel distances
+  mm.add(MOTION_MEDIA_QUERIES.mobile, () => {
+    const sections = gsap.utils.toArray<HTMLElement>('[data-section]');
+    sections.forEach((section) => {
+      if (section.dataset.section === 'hero') return;
+
+      const targets = section.querySelectorAll<HTMLElement>('[data-animate="reveal"]');
+      if (targets.length > 0) {
+        createRevealAnimation(targets, section, {
+          y: 10,
+          duration: 0.45,
+          start: 'top 92%',
+        });
+      }
+    });
+  });
+
+  // Reduced motion: ensure no hidden or transformed remnants remain
+  mm.add(MOTION_MEDIA_QUERIES.reducedMotion, () => {
+    const animated = document.querySelectorAll<HTMLElement>('[data-animate]');
+    animated.forEach((el) => {
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('transform');
+    });
+  });
+
+  return {
+    revert: () => mm.revert(),
+  };
+}
